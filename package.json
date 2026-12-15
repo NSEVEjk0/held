@@ -1,0 +1,47 @@
+{
+  "name": "held",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "api": "tsx server/index.mjs",
+    "e2e": "node scripts/e2e.mjs",
+    "extension:test": "node scripts/extension-test.mjs"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "playwright-core": "^1.66.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.3",
+    "vitest": "^5.1.2"
+  },
+  "description": "Held \u2014 the paywall between your DMs and strangers. Browser-extension plugin and gateway API for X/Instagram DMs with Fiber/CKB settlement.",
+  "license": "MIT",
+  "keywords": [
+    "fiber-network",
+    "ckb",
+    "nervos",
+    "browser-extension",
+    "manifest-v3",
+    "payment-gateway",
+    "escrow",
+    "react",
+    "typescript"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/NSEVEjk0/held.git"
+  },
+  "homepage": "https://held-dm.vercel.app"
+}

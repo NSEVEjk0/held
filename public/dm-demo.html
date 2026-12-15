@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Held — X DM testbed</title>
+    <style>
+      :root { --paper:#f7f5f0; --card:#fffdf9; --ink:#17150f; --muted:#6f6a5d; --line:#e6e1d5; --green:#0e6b4f; }
+      * { box-sizing: border-box; }
+      body { margin:0; background:var(--paper); color:var(--ink); font: 14px/1.5 Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; }
+      .banner { background:#17150f; color:#f7f5f0; padding:9px 18px; font-size:12px; display:flex; gap:14px; align-items:center; justify-content:space-between; }
+      .banner a { color:#a8d8c2; }
+      .app { max-width:1100px; margin:22px auto; display:grid; grid-template-columns: 260px 1fr; border:1px solid var(--line); border-radius:18px; overflow:hidden; background:var(--card); min-height:650px; }
+      .side { border-right:1px solid var(--line); background:#fbfaf6; padding:16px; }
+      .brand { font-weight:800; font-size:20px; letter-spacing:-.04em; margin-bottom:14px; }
+      .convo { display:flex; gap:10px; padding:10px; border-radius:10px; background:#eef3ee; }
+      .avatar { width:34px;height:34px;border-radius:50%;background:#dcefe6;color:#0a4b37;display:grid;place-items:center;font-weight:800; }
+      .convo-name { font-weight:700; font-size:13px; }
+      .convo-copy { color:var(--muted); font-size:11.5px; }
+      .main { display:flex; flex-direction:column; }
+      .top { display:flex; align-items:center; gap:10px; padding:14px 18px; border-bottom:1px solid var(--line); }
+      .top-name { font-weight:800; }
+      .top-sub { color:var(--muted); font-size:11.5px; }
+      .top-badge { margin-left:auto; border:1px solid var(--line); border-radius:999px; padding:3px 9px; font-size:10px; color:var(--muted); letter-spacing:.08em; }
+      .thread { flex:1; padding:18px; display:flex; flex-direction:column; gap:10px; overflow:auto; min-height:420px; }
+      .empty { color:var(--muted); text-align:center; margin:auto; max-width:36ch; }
+      .msg { max-width:76%; padding:10px 13px; border-radius:14px; font-size:13.5px; line-height:1.5; }
+      .msg.in { align-self:flex-start; background:#f0ece2; border-bottom-left-radius:4px; }
+      .msg.out { align-self:flex-end; background:#dcefe6; color:#0a4b37; border-bottom-right-radius:4px; }
+      .composer { display:flex; gap:9px; padding:12px 16px; border-top:1px solid var(--line); background:#fbfaf6; }
+      textarea { flex:1; resize:none; border:1px solid var(--line); border-radius:10px; padding:9px 11px; font:inherit; min-height:44px; background:#fff; color:var(--ink); }
+      button { border:0; border-radius:10px; padding:0 16px; background:var(--green); color:#fff; font:inherit; font-weight:700; cursor:pointer; }
+      .tools { display:flex; gap:8px; padding:0 16px 12px; background:#fbfaf6; flex-wrap:wrap; }
+      .tools button { background:#fff; color:var(--ink); border:1px solid var(--line); padding:7px 11px; font-size:12px; }
+      .note { color:var(--muted); font-size:11.5px; }
+      @media (max-width:820px){ .app{grid-template-columns:1fr;margin:12px} .side{display:none} }
+    </style>
+  </head>
+  <body>
+    <div class="banner">
+      <span><strong>Held extension testbed</strong> — a mock X DM page. Load <code>extension/</code> unpacked, then use this page.</span>
+      <span><a href="/#/flow">Hosted flow</a> · <a href="/#/api">API</a></span>
+    </div>
+
+    <div class="app">
+      <aside class="side">
+        <div class="brand">Messages</div>
+        <div class="convo">
+          <div class="avatar">J</div>
+          <div>
+            <div class="convo-name">@jules</div>
+            <div class="convo-copy">stranger · not in your allowlist</div>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main" data-held-thread="thread_jules">
+        <header class="top">
+          <div class="avatar">J</div>
+          <div>
+            <div class="top-name">@jules</div>
+            <div class="top-sub">@maya_design · X Direct message</div>
+          </div>
+          <span class="top-badge">DM</span>
+        </header>
+
+        <div class="thread" id="thread">
+          <p class="empty" id="empty">
+            Press <strong>Stranger sends a DM</strong> below. With the Held extension loaded, the incoming
+            message is locked and a paywall card is injected.
+          </p>
+        </div>
+
+        <div class="tools">
+          <button id="stranger">Stranger sends a DM</button>
+          <button id="reset">Reset</button>
+          <span class="note">The extension runs on this page because of its <code>dm-demo.html</code> match.</span>
+        </div>
+
+        <div class="composer">
+          <textarea id="composer" data-held-composer placeholder="Reply as @maya_design — the reply releases the payment…"></textarea>
+          <button id="send" data-held-send>Send</button>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      const thread = document.getElementById('thread')
+      const composer = document.getElementById('composer')
+      let count = 0
+      const senderId = `stranger_${Math.random().toString(36).slice(2, 8)}`
+
+      function add(direction, text, handle) {
+        document.getElementById('empty')?.remove()
+        const node = document.createElement('div')
+        node.className = `msg ${direction}`
+        node.setAttribute('data-held-message', '')
+        node.setAttribute('data-held-direction', direction)
+        node.setAttribute('data-held-text', text)
+        if (direction === 'in') {
+          node.setAttribute('data-held-sender', senderId)
+          node.setAttribute('data-held-handle', handle || 'jules')
+        }
+        node.textContent = text
+        thread.appendChild(node)
+        thread.scrollTop = thread.scrollHeight
+        return node
+      }
+
+      document.getElementById('stranger').addEventListener('click', () => {
+        count++
+        add(
+          'in',
+          count === 1
+            ? 'Hey Maya — I love your onboarding work. I am applying to studios next month and would love your eyes on my portfolio. What would you cut first?'
+            : `One more question (${count}) — would you look at the new case study too?`,
+          'jules',
+        )
+      })
+
+      document.getElementById('send').addEventListener('click', () => {
+        const text = composer.value.trim()
+        if (!text) return
+        add('out', text, 'maya_design')
+        composer.value = ''
+      })
+
+      document.getElementById('reset').addEventListener('click', () => {
+        thread.innerHTML = '<p class="empty" id="empty">Press <strong>Stranger sends a DM</strong> below. With the Held extension loaded, the incoming message is locked and a paywall card is injected.</p>'
+        composer.value = ''
+        count = 0
+      })
+    </script>
+  </body>
+</html>

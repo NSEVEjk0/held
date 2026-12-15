@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Held</title>
+    <style>
+      :root { --paper:#f7f5f0; --ink:#17150f; --muted:#6f6a5d; --line:#e6e1d5; --green:#0e6b4f; }
+      * { box-sizing: border-box; }
+      body { width: 320px; margin: 0; padding: 16px; background: var(--paper); color: var(--ink); font: 13px/1.5 Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+      h1 { font-size: 18px; letter-spacing: -0.03em; margin: 0 0 2px; }
+      .sub { color: var(--muted); font-size: 11.5px; margin: 0 0 14px; }
+      label { display:block; font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 10px 0 4px; }
+      input { width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 8px 9px; font: inherit; background: #fffdf9; color: var(--ink); }
+      .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      button { width: 100%; margin-top: 14px; border: 0; border-radius: 9px; padding: 10px; background: var(--green); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+      .status { margin-top: 9px; font-size: 11.5px; color: var(--muted); min-height: 17px; }
+      .note { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 11px; color: var(--muted); }
+      a { color: var(--green); }
+      code { font-size: 10.5px; background: #ece7db; border-radius: 4px; padding: 1px 4px; }
+    </style>
+  </head>
+  <body>
+    <h1>Held</h1>
+    <p class="sub">The paywall between your DMs and strangers.</p>
+
+    <label for="apiUrl">API URL</label>
+    <input id="apiUrl" placeholder="http://localhost:8787" />
+
+    <label for="apiKey">API key</label>
+    <input id="apiKey" placeholder="held_demo_key" />
+
+    <div class="row">
+      <div>
+        <label for="price">Guaranteed price</label>
+        <input id="price" type="number" min="1" step="1" />
+      </div>
+      <div>
+        <label for="windowHours">Reply window (h)</label>
+        <input id="windowHours" type="number" min="1" step="1" />
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label for="penalty">Bond penalty</label>
+        <input id="penalty" type="number" min="0" step="1" />
+      </div>
+      <div>
+        <label for="creatorName">Creator</label>
+        <input id="creatorName" />
+      </div>
+    </div>
+
+    <label for="allowlist">Allowlist (comma separated handles)</label>
+    <input id="allowlist" placeholder="friend, client" />
+
+    <button id="save">Save plugin settings</button>
+    <p id="status" class="status"></p>
+    <p class="note">
+      The extension runs on <strong>X</strong> and <strong>Instagram</strong>. Load it unpacked from
+      <code>extension/</code>, then open X Messages or Instagram Direct. The local demo key is
+      <code>held_demo_key</code>; run <code>npm run api</code> for the reference server.
+      <a href="https://held-dm.vercel.app/#/api" target="_blank" rel="noreferrer">API reference →</a>
+    </p>
+    <p class="note">
+      When the API is connected, the creator's server-side price, window, and penalty win. The fields
+      above are the offline fallback.
+    </p>
+    <script src="popup.js"></script>
+  </body>
+</html>

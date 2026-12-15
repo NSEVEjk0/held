@@ -1,0 +1,143 @@
+.held-locked {
+  filter: blur(5px) saturate(0.7);
+  user-select: none;
+  pointer-events: none;
+}
+
+.held-inline {
+  margin: 10px 12px;
+  padding: 14px 15px;
+  border: 1px solid #cfe3da;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #f2faf6, #fff);
+  color: #17150f;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  box-shadow: 0 6px 18px rgba(23, 21, 15, 0.06);
+}
+
+.held-inline.is-paid {
+  border-color: #9fcbb8;
+  background: #f2faf6;
+}
+
+.held-inline.is-answered {
+  border-color: #9fcbb8;
+  background: #ecf7f1;
+}
+
+.held-inline.is-refunded {
+  border-color: #e7c9bc;
+  background: #fdf3ef;
+}
+
+.held-inline-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 7px;
+}
+
+.held-badge {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #0e6b4f;
+  background: #dcefe6;
+  border-radius: 999px;
+  padding: 3px 8px;
+}
+
+.held-amount {
+  font-weight: 800;
+  font-size: 15px;
+}
+
+.held-inline-copy {
+  margin: 0 0 9px;
+  color: #4b463b;
+}
+
+.held-inline-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.held-send,
+.held-pay {
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 7px 10px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.held-send {
+  background: #0e6b4f;
+  color: #fff;
+}
+
+.held-pay {
+  background: #fff;
+  border-color: #d8d2c5;
+  color: #17150f;
+}
+
+.held-link {
+  font-size: 12px;
+  font-weight: 600;
+  color: #0e6b4f;
+  text-decoration: underline;
+}
+
+.held-status {
+  margin: 9px 0 0;
+  font-size: 11.5px;
+  color: #6f6a5d;
+}
+
+.held-delivered {
+  outline: 2px solid rgba(14, 107, 79, 0.18);
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+
+.held-panel {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: #17150f;
+  color: #f7f5f0;
+  border-radius: 999px;
+  padding: 7px 12px;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 11px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+.held-panel-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #7dbb9f;
+}
+
+.held-panel-title {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.held-panel-copy {
+  color: #cfc9ba;
+}
