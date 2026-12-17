@@ -151,6 +151,13 @@ async function freshPage() {
     ? ok('demo video uses the poster')
     : fail('demo poster missing')
 
+  await page.goto(`${BASE}/#/proof`)
+  await page.waitForSelector('.proof-page')
+  const proof = await page.textContent('main')
+  proof?.includes('0x11e088e94d55de98383c2f38dd892766ce5af433bf3097a1de5d6f5683c00e5a')
+    ? ok('proof page publishes the real Fiber testnet payment hash')
+    : fail('proof page missing payment hash')
+
   await page.goto(`${BASE}/#/console`)
   await page.waitForSelector('.console-ribbon')
   ok('the old escrow app is labeled as the console')

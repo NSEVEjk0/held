@@ -22,13 +22,14 @@ export default function HomePage() {
                 Install the plugin
               </a>
               <a className="btn btn-quiet" href="#/demo">
-                Watch demo · 2:40
+                Watch demo · 2:48
               </a>
             </div>
             <ul className="trust-row">
               <li>Works on your DM page</li>
               <li>Payment held</li>
               <li>Reply or refund</li>
+              <li>Fiber testnet verified</li>
             </ul>
           </div>
 
@@ -207,6 +208,22 @@ export default function HomePage() {
             <span className="platform-chip is-soft">Telegram</span>
             <span className="platform-chip is-soft">Generic webhook</span>
           </div>
+        </div>
+      </section>
+
+      <section className="wrap section">
+        <div className="banner proof-banner">
+          <div>
+            <p className="eyebrow" style={{ color: '#a8e2c8' }}>Verified on Fiber testnet</p>
+            <h2 className="h2">A real 15 CKB Fiber payment, detected and released by the gateway.</h2>
+            <p className="muted">
+              Two <code>fnn v0.10.1</code> testnet nodes, a live <code>Fibt</code> channel, a real invoice
+              paid over Fiber, and the gateway moving the charge to held and answered.
+            </p>
+          </div>
+          <a className="btn btn-ghost btn-sm" href="#/proof">
+            See the testnet proof →
+          </a>
         </div>
       </section>
 

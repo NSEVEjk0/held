@@ -4,8 +4,8 @@ const CHAPTERS = [
   ['0:30', 'How it works', 'The plugin on the DM page, the gateway, and the Fiber rail.'],
   ['0:53', 'Plugin on a mock X DM page', 'Stranger DM locked → paywall → paid and held → reply releases.'],
   ['1:27', 'Hosted flow simulator', 'Reply releases the payment; ghosting refunds $15 + the $3 bond penalty.'],
-  ['1:50', 'Gateway API and Fiber rail', 'Inbound, pay, reply, refund; new_invoice, get_invoice, settle_invoice.'],
-  ['2:18', 'Real vs. simulated', 'What is working code and what is disclosed as mocked.'],
+  ['1:50', 'Gateway API and Fiber rail', 'Inbound, pay, reply; real 15 CKB Fibt testnet payment verified.'],
+  ['2:25', 'Real vs. simulated', 'What is working code (including the verified Fiber testnet run) and what is disclosed as mocked.'],
 ]
 
 export default function DemoPage() {
@@ -13,7 +13,7 @@ export default function DemoPage() {
     <main className="wrap section demo-page">
       <div className="demo-head">
         <div>
-          <p className="eyebrow">Demo · 2 min 40 s</p>
+          <p className="eyebrow">Demo · 2 min 48 s</p>
           <h1 className="h2">See Held in action.</h1>
           <p className="lede">
             The browser-extension plugin running on a mock X DM page, the hosted gateway flow, and the
@@ -74,7 +74,7 @@ export default function DemoPage() {
             <p className="muted">
               Hosted and extension demo payments settle through <code>MockFiberRail</code>; no real funds
               move in the demo. <code>FiberRpcRail</code> was verified end-to-end against real Fiber
-              testnet nodes (FNN v0.10.1) — see the testnet evidence in the repository.
+              testnet nodes (FNN v0.10.1) — <a className="link-quiet" href="#/proof">see the testnet proof →</a>
             </p>
           </section>
           <div className="demo-links">

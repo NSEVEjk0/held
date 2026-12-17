@@ -5,6 +5,7 @@ import FlowPage from './pages/Flow'
 import ApiPage from './pages/ApiDocs'
 import PayPage from './pages/Pay'
 import DemoPage from './pages/Demo'
+import ProofPage from './pages/Proof'
 import Landing from './pages/Landing'
 import CreatorPage from './pages/Creator'
 import InboxPage from './pages/Inbox'
@@ -52,6 +53,7 @@ function Nav() {
           <a href="#/demo">Demo</a>
           <a href="#/flow">Live flow</a>
           <a href="#/api">API</a>
+          <a href="#/proof">Proof</a>
           <a href="#/console">Console</a>
         </nav>
         <a className="wallet" href="#/api">
@@ -135,6 +137,8 @@ export default function App() {
   let page
   if (segments[0] === 'demo') {
     page = <DemoPage />
+  } else if (segments[0] === 'proof') {
+    page = <ProofPage />
   } else if (segments[0] === 'flow') {
     page = <FlowPage />
   } else if (segments[0] === 'api') {

@@ -2196,3 +2196,36 @@ svg {
 @media (max-width: 860px) {
   .demo-meta { grid-template-columns: 1fr; }
 }
+
+
+/* ---------- Fiber testnet proof ---------- */
+.proof-page { padding-top: 48px; }
+.proof-grid { display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 18px; margin-top: 24px; align-items: start; }
+.proof-card { padding: 22px 24px; }
+.proof-kv { margin: 12px 0 0; display: flex; flex-direction: column; gap: 10px; }
+.proof-kv > div { display: grid; grid-template-columns: 150px 1fr; gap: 12px; align-items: baseline; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+.proof-kv > div:last-child { border-bottom: 0; padding-bottom: 0; }
+.proof-kv dt { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.proof-kv dd { margin: 0; font-size: 13.5px; word-break: break-word; }
+.proof-hash { font-family: var(--mono); font-size: 11.5px; word-break: break-all; }
+.proof-badge { display: inline-block; background: var(--green-soft); color: var(--green-ink); border-radius: 999px; padding: 2px 9px; font-size: 12px; font-weight: 700; }
+.proof-balances { display: flex; flex-direction: column; gap: 12px; }
+.proof-balance-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.proof-balance-row > div { background: #f5f2ea; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
+.proof-balance-row .label { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.proof-balance-row strong { font-size: 16px; }
+.proof-steps-card { margin-top: 18px; }
+.proof-steps { list-style: none; margin: 10px 0 0; display: flex; flex-direction: column; }
+.proof-step { display: flex; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.proof-step:last-child { border-bottom: 0; padding-bottom: 0; }
+.proof-num { flex: 0 0 26px; height: 26px; border-radius: 50%; background: var(--green); color: #fff; display: grid; place-items: center; font-size: 12px; font-weight: 800; margin-top: 1px; }
+.proof-step p { margin-top: 2px; }
+.proof-foot { margin-top: 18px; padding: 20px 22px; display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+.proof-banner .eyebrow { color: #a8e2c8; }
+.proof-banner h2 { color: #fff; }
+.proof-banner p.muted { color: #d6ebe2; }
+.proof-banner code { background: rgba(255,255,255,.14); border-color: transparent; color: #fff; }
+@media (max-width: 860px) {
+  .proof-grid { grid-template-columns: 1fr; }
+  .proof-kv > div { grid-template-columns: 1fr; gap: 2px; }
+}

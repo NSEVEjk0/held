@@ -15,6 +15,7 @@ Held is **not a new inbox and not a standalone app**. The creator keeps the DM i
 | --- | --- |
 | **Hosted product interface** | https://held-dm.vercel.app |
 | **Live flow (gateway simulator)** | https://held-dm.vercel.app/#/flow |
+| **Fiber testnet proof** | https://held-dm.vercel.app/#/proof |
 | **API reference** | https://held-dm.vercel.app/#/api |
 | **Demo video** | https://held-dm.vercel.app/#/demo · direct MP4 `/held-demo.mp4` · [repo file](public/held-demo.mp4) |
 | **Extension** | [`extension/`](extension/) — Manifest V3, X + Instagram adapters |
@@ -26,7 +27,7 @@ Held is **not a new inbox and not a standalone app**. The creator keeps the DM i
 
 [![Watch the Held demo](https://held-dm.vercel.app/demo-poster.jpg)](https://held-dm.vercel.app/#/demo)
 
-A 2 min 40 s walkthrough covering the plugin running on a mock X DM page, the hosted flow (reply release and ghost refund), the gateway API, and the Fiber rail. Watch it at **https://held-dm.vercel.app/#/demo** (direct MP4: https://held-dm.vercel.app/held-demo.mp4), or in the repo at [`public/held-demo.mp4`](public/held-demo.mp4). The video discloses exactly what is real and what is simulated — see [Real vs. simulated](#real-vs-simulated).
+A 2 min 48 s walkthrough covering the plugin running on a mock X DM page, the hosted flow (reply release and ghost refund), the gateway API, and the Fiber rail — including the real Fiber testnet verification. Watch it at **https://held-dm.vercel.app/#/demo** (direct MP4: https://held-dm.vercel.app/held-demo.mp4), or in the repo at [`public/held-demo.mp4`](public/held-demo.mp4). The video discloses exactly what is real and what is simulated — see [Real vs. simulated](#real-vs-simulated).
 
 ## Contents
 
@@ -102,7 +103,7 @@ flowchart TB
   PAY --> GATEWAY
 ```
 
-The hosted flow uses the same pure state machine (`src/lib/gateway.ts`) as the gateway API, so the simulator and the plugin cannot drift apart.
+The hosted flow uses the same pure state machine (`src/lib/gateway.ts`) as the gateway API, so the simulator and the plugin cannot drift apart. The hosted app also publishes the real Fiber testnet run at `/#/proof`.
 
 ```mermaid
 stateDiagram-v2
@@ -253,9 +254,9 @@ Production notes: verify webhook signatures (or rely on `get_invoice` polling); 
 
 | Command | Coverage |
 | --- | --- |
-| `npm test` | **32 unit tests** (19 escrow + 13 gateway state machine) with Vitest |
+| `npm test` | **37 unit tests** (19 escrow + 13 gateway state machine + 5 Fiber rail) with Vitest |
 | `npm run build` | TypeScript type-check (`tsc --noEmit`) + production Vite build |
-| `npm run e2e` | **20 browser checks** — home, gateway flow (pay → reply release, ghost refund), API page, mock DM page, legacy console label |
+| `npm run e2e` | **21 browser checks** — home, gateway flow (pay → reply release, ghost refund), API page, demo page, testnet proof page, mock DM page, legacy console label |
 | `npm run extension:test` | **10 extension checks** — loads the unpacked plugin in Chromium and drives stranger → locked → paywall sent → paid → reply → released |
 | Fiber testnet run | **Live integration** — two `fnn v0.10.1` testnet nodes, real 15 CKB `Fibt` payment detected by the gateway (`docs/FIBER_TESTNET_TEST.md`) |
 
@@ -291,13 +292,14 @@ CI runs `npm ci`, `npm test`, and `npm run build` on every push (`.github/workfl
 | `src/pages/` | `Home`, `Demo`, `Flow`, `ApiDocs`, `Pay`, and the legacy console pages (`Landing`, `Creator`, `Inbox`, `Receipt`). |
 | `scripts/` | `e2e.mjs` (20 checks) and `extension-test.mjs` (10 checks). |
 | `docs/` | Product screenshots, demo poster, and the real Fiber testnet evidence (`FIBER_TESTNET_TEST.md`, `fiber-testnet-evidence.json`). |
+| `tests/fiber.test.ts` | Unit tests locking the FNN v0.10 JSON-RPC request/response shape for `FiberRpcRail`. |
 | `SUBMISSION.md` | Concise project brief for the Fiber Network "Show Me the Use Case" Product Hackathon. |
 
 ## Real vs. simulated
 
 | | |
 | --- | --- |
-| **Real, working code** | Manifest V3 plugin for X and Instagram DMs (demonstrated end-to-end on the mock X DM page) · gateway API and shared gateway state machine · HTTP endpoints for inbound, pay, reply, decline, refund, Fiber webhook · `FiberRpcRail` (`new_invoice`, `get_invoice`, `settle_invoice`) **verified end-to-end on Fiber testnet** with two real FNN v0.10.1 nodes, a real `Fibt` channel and a 15 CKB payment detected by the gateway · 62 automated checks |
+| **Real, working code** | Manifest V3 plugin for X and Instagram DMs (demonstrated end-to-end on the mock X DM page) · gateway API and shared gateway state machine · HTTP endpoints for inbound, pay, reply, decline, refund, Fiber webhook · `FiberRpcRail` (`new_invoice`, `get_invoice`, `settle_invoice`) **verified end-to-end on Fiber testnet** with two real FNN v0.10.1 nodes, a real `Fibt` channel and a 15 CKB payment detected by the gateway · 68 automated checks |
 | **Simulated and disclosed** | The hosted flow and extension demo settle charges through `MockFiberRail` (the static hosted site has no Fiber node attached); the hosted flow uses an in-browser ledger; the API uses an in-memory store · refunds on the real rail are still ledger-level transitions, not reverse Fiber payments · platform adapters are tested against the mock page, not live X/Instagram DOM |
 | **No real funds in the demo** | No real funds move in the hosted demo or extension demo. The Fiber testnet run used testnet `Fibt` only. |
 
