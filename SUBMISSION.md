@@ -27,6 +27,10 @@ Fiber Network "Show Me the Use Case" Product Hackathon · 2026
 
 Held is a browser-extension plugin and gateway API for creators on X and Instagram. A stranger's DM is locked in the gateway; the plugin answers with a paywall link (price, reply window, bond penalty). When payment settles on Fiber, the message is delivered into the creator's normal thread and a reply clock starts. When the creator replies in that same thread, the plugin sees the outbound message and releases the held amount. If the creator ghosts past the deadline, the stranger gets the amount back plus a penalty paid from the creator's bond. Allowlisted contacts and returning customers bypass the paywall. The creator keeps the DM app they already use — Held sits in the DM path and makes the reply the settlement.
 
+## User experience
+
+Only the creator installs the plugin (a Manifest V3 browser extension on the existing X or Instagram web DM page) and runs the gateway. The stranger does not need Held, an extension, an account, or a code: they receive a paywall message in the existing thread with the price, reply window, bond terms, and a payment link, then pay on a public checkout page. After settlement the message is delivered into the creator's normal thread; the creator's reply in the same thread releases the payment. If the creator does not reply before the deadline, the stranger is refunded the amount plus the creator's bond penalty. Held does not use official X/Instagram APIs or OAuth; the adapters operate on the logged-in web session and are validated against the mock X DM page in this environment.
+
 ## Target audience, market research, PMF and acquisition
 
 - **Audience:** adult creators and paid-DM creators on X and Instagram who already charge for DMs or want to; secondarily, creators who receive cold DMs.

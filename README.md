@@ -32,15 +32,19 @@ A 2 min 48 s walkthrough covering the plugin running on a mock X DM page, the ho
 ## Contents
 
 - [Why Held](#why-held)
+- [What Held is, and what it is not](#what-held-is-and-what-it-is-not)
 - [How it works](#how-it-works)
+- [One message, end to end](#one-message-end-to-end)
 - [Architecture](#architecture)
 - [Quickstart](#quickstart)
 - [Load the plugin](#load-the-plugin)
+- [Platform integration and scope](#platform-integration-and-scope)
 - [API](#api)
 - [Fiber Network integration](#fiber-network-integration)
 - [Testing](#testing)
 - [Repository layout](#repository-layout)
 - [Real vs. simulated](#real-vs-simulated)
+- [FAQ](#faq)
 - [Roadmap](#roadmap)
 - [License](#license)
 
@@ -53,6 +57,20 @@ Paid DMs are already a market, but the promise is unenforced:
 - Payment processors decide who is allowed to earn — the creators most willing to charge for DMs are the most exposed.
 
 Every existing product fixes checkout and leaves the promise unenforced. Held sits in the DM path and makes the reply the settlement.
+
+## What Held is, and what it is not
+
+**Held is:**
+
+- **A Manifest V3 browser extension installed by the creator.** It runs on the creator's existing X or Instagram web DM page (`x.com`, `twitter.com`, `www.instagram.com`), observes the conversation, injects the paywall card on the creator's side, and detects the creator's reply.
+- **A gateway API.** It tracks each charge, creates and monitors the Fiber invoice, keeps an unpaid stranger message locked, delivers it once settlement is confirmed, and releases funds when the creator replies.
+- **A hosted web interface** at https://held-dm.vercel.app with the flow preview, API reference, escrow console, and Fiber testnet proof.
+
+**Held is not:**
+
+- **A standalone inbox or messaging app.** Creators keep the DM interface they already use; no conversations are migrated.
+- **Something the stranger has to install.** The sender needs no extension, account, or code. They receive a paywall message with a payment link in the existing DM thread and complete payment on a public checkout page.
+- **An official X or Instagram API integration.** Held does not use platform OAuth, messaging APIs, or stored platform credentials. It operates through content-script adapters on the creator's logged-in web session.
 
 ## How it works
 
@@ -74,6 +92,19 @@ flowchart LR
   D -->|"creator replies"| R["Release to creator"]
   C -->|"deadline passes"| X["Refund + bond penalty"]
 ```
+
+## One message, end to end
+
+| Step | Creator side | Stranger side | Gateway / Fiber |
+| --- | --- | --- | --- |
+| 1. Stranger sends a DM | The extension sees the inbound message in the thread and calls `POST /v1/inbound`. The message is held in the gateway and locked in the creator's view. | The sender has written a normal DM; nothing is required of them yet. | Charge is created as `paywalled`; a Fiber invoice is created on the creator's node (`new_invoice`) and attached to the charge. |
+| 2. Paywall is sent | The extension sends the paywall message through the creator's own composer into the thread. | The stranger sees a message in the thread from the creator's account with the price, reply window, and bond terms, plus a payment link. This is a thread message, not a native platform popup — Held cannot alter X or Instagram's UI for users who do not have the extension. | Charge remains `paywalled`; the stranger's original message is not delivered to the creator's inbox view yet. |
+| 3. Stranger pays | — | The stranger opens the public checkout page (`/#/pay/:id`), which shows the price, reply window, bond penalty, and terms. No account or code is needed. | In the hosted preview the checkout uses `MockFiberRail`. On the real rail the payer settles the Fiber invoice; the gateway polls `get_invoice` until it reports `Paid`. |
+| 4. Settlement | The message is delivered into the creator's normal thread and the reply clock starts. | The stranger's message is delivered once payment is confirmed. | Charge moves `paywalled → held` with `delivered: true` and a deadline (`FIBER_POLL_MS`). |
+| 5. Creator replies | The creator replies normally in the same thread. The extension sees the outbound reply and calls `POST /v1/charges/:id/reply`. | The stranger receives the reply. | Charge moves `held → answered`; the held amount is released to the creator. |
+| 6. No reply by deadline | The reply window expires. | The stranger receives the full amount back plus the creator's bond penalty. | Charge moves `held → refunded` and the creator's bond and promise score update. On the real rail this refund is still a ledger-level transition; a reverse Fiber payment is roadmap work. |
+
+**Variations:** allowlisted contacts and returning customers are delivered immediately with no charge. The creator can also offer a standard paid tier (`standardPrice`) that delivers immediately without a guarantee. A decline refunds the payment without a penalty.
 
 ## Architecture
 
@@ -166,6 +197,23 @@ Copy `.env.example` values into your shell (the reference server reads `process.
 The plugin locks the incoming message, inserts the paywall card, sends the paywall through the composer, and unlocks the message once the demo payment settles. The creator's reply in the composer releases the held amount. Platform selectors live in `extension/adapters.js`; they are isolated so DOM changes on X or Instagram only require adapter updates.
 
 ![The plugin on the mock X DM page](docs/extension.png)
+
+## Platform integration and scope
+
+**How the plugin attaches to X and Instagram**
+
+- `extension/manifest.json` registers content scripts for `https://x.com/*`, `https://twitter.com/*`, `https://www.instagram.com/*`, and the hosted/mock test pages.
+- `extension/adapters.js` isolates the DOM selectors for X Messages, Instagram Direct, and the mock page: how to find thread messages, read inbound/outbound direction, obtain the sender handle, and locate the composer.
+- `extension/content.js` observes the thread, locks unknown inbound messages, injects the paywall card, sends the paywall through the creator's composer, polls the charge while payment is open, and releases on the creator's outbound reply.
+- `extension/background.js` calls the gateway API with the configured base URL and key and keeps a local fallback charge when the API is offline.
+
+**Requirements and limits**
+
+- Runs in the creator's browser on the web DM pages while logged into X or Instagram. It does not cover the X/Instagram mobile apps, and no platform password or OAuth token is read or stored.
+- The extension must be installed and the gateway (local reference server or a hosted gateway) must be running for paywalls to be enforced. Without both, DMs behave normally.
+- DOM-based adapters depend on each platform's markup and require maintenance when X or Instagram change their interfaces. Automated interaction through a platform's web UI may also be subject to that platform's terms; validate with each platform before a broad rollout.
+- **Validation status:** the extension is exercised end-to-end in Chromium against `public/dm-demo.html` (a mock X DM page) by `scripts/extension-test.mjs`. The X and Instagram adapters are implemented from the same adapter interface but have not been tested against live X/Instagram accounts in this repository.
+- The gateway API itself is platform-agnostic: any DM tool or platform backend can call the same endpoints directly (`/v1/inbound`, `/v1/charges/:id/pay|reply|decline|refund`, `/v1/webhooks/fiber`).
 
 ## API
 
@@ -303,6 +351,38 @@ CI runs `npm ci`, `npm test`, and `npm run build` on every push (`.github/workfl
 | **Real, working code** | Manifest V3 plugin for X and Instagram DMs (demonstrated end-to-end on the mock X DM page) · gateway API and shared gateway state machine · HTTP endpoints for inbound, pay, reply, decline, refund, Fiber webhook · `FiberRpcRail` (`new_invoice`, `get_invoice`, `settle_invoice`) **verified end-to-end on Fiber testnet** with two real FNN v0.10.1 nodes, a real `Fibt` channel and a 15 CKB payment detected by the gateway · 68 automated checks |
 | **Simulated and disclosed** | The hosted flow and extension demo settle charges through `MockFiberRail` (the static hosted site has no Fiber node attached); the hosted flow uses an in-browser ledger; the API uses an in-memory store · refunds on the real rail are still ledger-level transitions, not reverse Fiber payments · platform adapters are tested against the mock page, not live X/Instagram DOM |
 | **No real funds in the demo** | No real funds move in the hosted demo or extension demo. The Fiber testnet run used testnet `Fibt` only. |
+
+## FAQ
+
+**Does the stranger need Held?**
+No. The sender needs no extension, account, or payment code. They see a paywall message in the DM thread with a payment link and pay on a public checkout page.
+
+**Does the creator need to install anything?**
+Yes. Held is opt-in for the creator: install the browser extension, run the gateway (locally or hosted), and set the price, reply window, bond and allowlist. Without both, DMs arrive normally with no paywall.
+
+**Does Held connect to X or Instagram through their APIs?**
+No. It is a Manifest V3 browser extension using content-script DOM adapters on the creator's logged-in web session. No OAuth, API keys, or platform passwords are used. This also means the plugin currently works on the web DM pages, not the mobile apps, and the adapters need updates when platform markup changes.
+
+**Why a paywall message instead of a popup on the stranger's screen?**
+Held cannot inject UI into X or Instagram for users who do not have the extension. The paywall is sent into the existing thread from the creator's account as a message with the price, terms, and a link; the creator side sees an inline paywall card. Clicking the link opens Held's checkout page with the full terms.
+
+**What exactly does the checkout page show?**
+The price, the reply window, the bond penalty if the creator does not reply, and the payment action. No account or code is required. In the hosted preview the payment is simulated (`MockFiberRail`); on the real rail the page corresponds to paying the Fiber invoice.
+
+**What if the stranger pays and the creator never replies?**
+The repayment window expires and the charge moves to `refunded`: the stranger receives the full amount plus the creator's bond penalty, and the creator's bond and promise score update. On the real Fiber rail this refund is currently a ledger-level transition; a reverse Fiber payment is roadmap work.
+
+**What happens if the creator declines?**
+The charge moves to `declined`; the payment is refunded with no penalty.
+
+**Are allowlisted contacts or repeat customers charged?**
+No. Allowlisted contacts and returning customers are delivered immediately. Standard-tier messages can be paid without a guarantee if the creator enables that price.
+
+**How are funds held and released on Fiber?**
+The gateway creates an invoice (`new_invoice`) on the creator's Fiber node, polls `get_invoice` until `Paid`, then marks the charge `held` and delivers the message. The creator's reply calls the release endpoint (`held → answered`). The real rail was verified end-to-end on CKB testnet — see [`docs/FIBER_TESTNET_TEST.md`](docs/FIBER_TESTNET_TEST.md).
+
+**Can other DM platforms or tools use Held?**
+Yes. The gateway API is independent of the extension; any backend can call `/v1/inbound` and the charge endpoints. The hosted flow uses the same pure state machine (`src/lib/gateway.ts`) as the API.
 
 ## Roadmap
 
