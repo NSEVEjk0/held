@@ -21,6 +21,9 @@ export default function HomePage() {
               <a className="btn btn-ghost" href="#/api">
                 Install the plugin
               </a>
+              <a className="btn btn-quiet" href="#/demo">
+                Watch demo · 2:40
+              </a>
             </div>
             <ul className="trust-row">
               <li>Works on your DM page</li>

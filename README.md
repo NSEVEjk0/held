@@ -16,7 +16,7 @@ Held is **not a new inbox and not a standalone app**. The creator keeps the DM i
 | **Hosted product interface** | https://held-dm.vercel.app |
 | **Live flow (gateway simulator)** | https://held-dm.vercel.app/#/flow |
 | **API reference** | https://held-dm.vercel.app/#/api |
-| **Demo video** | [`docs/held-demo.mp4`](docs/held-demo.mp4) · [poster](docs/demo-poster.jpg) |
+| **Demo video** | https://held-dm.vercel.app/#/demo · direct MP4 `/held-demo.mp4` · [repo file](public/held-demo.mp4) |
 | **Extension** | [`extension/`](extension/) — Manifest V3, X + Instagram adapters |
 | **Gateway API** | [`server/`](server/) — Node reference server with mock and Fiber JSON-RPC rails |
 
@@ -24,9 +24,9 @@ Held is **not a new inbox and not a standalone app**. The creator keeps the DM i
 
 ## Demo video
 
-[![Watch the Held demo](docs/demo-poster.jpg)](docs/held-demo.mp4)
+[![Watch the Held demo](https://held-dm.vercel.app/demo-poster.jpg)](https://held-dm.vercel.app/#/demo)
 
-A 2 min 40 s walkthrough covering the plugin running on a mock X DM page, the hosted flow (reply release and ghost refund), the gateway API, and the Fiber rail. The video discloses exactly what is real and what is simulated — see [Real vs. simulated](#real-vs-simulated).
+A 2 min 40 s walkthrough covering the plugin running on a mock X DM page, the hosted flow (reply release and ghost refund), the gateway API, and the Fiber rail. Watch it at **https://held-dm.vercel.app/#/demo** (direct MP4: https://held-dm.vercel.app/held-demo.mp4), or in the repo at [`public/held-demo.mp4`](public/held-demo.mp4). The video discloses exactly what is real and what is simulated — see [Real vs. simulated](#real-vs-simulated).
 
 ## Contents
 
@@ -272,11 +272,12 @@ CI runs `npm ci`, `npm test`, and `npm run build` on every push (`.github/workfl
 | `server/index.mjs` | Reference gateway HTTP API: inbound, pay, reply, decline, refund, Fiber webhook, creator settings. In-memory store. |
 | `server/fiber.mjs` | `MockFiberRail` and `FiberRpcRail` behind one interface. |
 | `public/dm-demo.html` | Mock X DM page for exercising the plugin without touching a real account. |
+| `public/held-demo.mp4`, `public/demo-poster.jpg` | Demo video and poster, served by the hosted site at `/held-demo.mp4` and the `#/demo` page. |
 | `src/lib/gateway.ts` | Pure gateway state machine shared by the hosted flow and the API (`gateway.test.ts`). |
 | `src/lib/escrow.ts` | Legacy escrow engine retained for the `#/console` demo (`escrow.test.ts`). |
-| `src/pages/` | `Home`, `Flow`, `ApiDocs`, `Pay`, and the legacy console pages (`Landing`, `Creator`, `Inbox`, `Receipt`). |
+| `src/pages/` | `Home`, `Demo`, `Flow`, `ApiDocs`, `Pay`, and the legacy console pages (`Landing`, `Creator`, `Inbox`, `Receipt`). |
 | `scripts/` | `e2e.mjs` (20 checks) and `extension-test.mjs` (10 checks). |
-| `docs/` | Screenshots, demo video (`held-demo.mp4`) and poster. |
+| `docs/` | Product screenshots. |
 | `SUBMISSION.md` | Concise project brief for the Fiber Network "Show Me the Use Case" Product Hackathon. |
 
 ## Real vs. simulated

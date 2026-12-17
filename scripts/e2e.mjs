@@ -143,6 +143,14 @@ async function freshPage() {
     ? ok('mock X DM page accepts a stranger message')
     : fail('mock DM page did not append a message')
 
+  await page.goto(`${BASE}/#/demo`)
+  await page.waitForSelector('.demo-frame video')
+  const demoVideo = await page.locator('.demo-frame video source').getAttribute('src')
+  demoVideo === '/held-demo.mp4' ? ok('demo page embeds the walkthrough video') : fail('demo video source missing')
+  ;(await page.locator('.demo-frame video').getAttribute('poster')) === '/demo-poster.jpg'
+    ? ok('demo video uses the poster')
+    : fail('demo poster missing')
+
   await page.goto(`${BASE}/#/console`)
   await page.waitForSelector('.console-ribbon')
   ok('the old escrow app is labeled as the console')
