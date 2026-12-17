@@ -18,9 +18,9 @@ Fiber Network "Show Me the Use Case" Product Hackathon · 2026
 - **Fiber testnet proof:** https://held-dm.vercel.app/#/proof
 - **Extension demo page:** https://held-dm.vercel.app/dm-demo.html
 - **Source repository:** https://github.com/NSEVEjk0/held (MIT)
-- **Demo video page:** https://held-dm.vercel.app/#/demo
-- **Demo video (direct MP4):** https://held-dm.vercel.app/held-demo.mp4
-- **Demo video (repository):** https://github.com/NSEVEjk0/held/blob/main/public/held-demo.mp4
+- **Demo video page:** https://held-walkthrough.vercel.app
+- **Demo video (direct MP4):** https://held-walkthrough.vercel.app/held-demo.mp4
+- **Demo video (repository):** https://github.com/NSEVEjk0/held/blob/main/demo-site/held-demo.mp4
 - **Team:** Held — NSEVEjk0 (solo)
 
 ## Project summary

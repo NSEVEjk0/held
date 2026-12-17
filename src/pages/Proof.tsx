@@ -67,9 +67,9 @@ export default function ProofPage() {
             Exactly 15 CKB (1,500,000,000 shannons) moved over the channel when the invoice settled.
           </p>
           <p className="muted small">
-            The static hosted demo below still uses <code>MockFiberRail</code> because no Fiber node is
-            attached to Vercel. Set <code>FIBER_RPC_URL</code> on the reference gateway to use this verified
-            rail. Refunds on the real rail are still ledger-level transitions, not reverse Fiber payments yet.
+            The hosted preview still uses <code>MockFiberRail</code> because no Fiber node is attached to
+            Vercel. Set <code>FIBER_RPC_URL</code> on the reference gateway to use this verified rail.
+            Refunds on the real rail are still ledger-level transitions, not reverse Fiber payments yet.
           </p>
         </section>
       </div>
@@ -93,13 +93,13 @@ export default function ProofPage() {
         <div>
           <p className="eyebrow">Try the flow</p>
           <p className="muted small">
-            The hosted flow simulator uses the same state machine with a mock rail. The plugin runs on a
-            mock X DM page; the real rail code and evidence are in the repository.
+            The hosted flow runs the same state machine with a mock rail. The plugin is verified on a mock X
+            DM page; the real rail code and evidence are in the repository.
           </p>
         </div>
         <div className="demo-links">
           <a className="btn btn-ghost btn-sm" href="#/flow">Live flow →</a>
-          <a className="btn btn-ghost btn-sm" href="#/demo">Demo video →</a>
+          <a className="btn btn-ghost btn-sm" href="#/">Home →</a>
           <a
             className="btn btn-ghost btn-sm"
             href="https://github.com/NSEVEjk0/held"

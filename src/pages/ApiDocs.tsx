@@ -93,10 +93,16 @@ POST /v1/charges/chg_.../refund
           injects the Held panel, sends the paywall through the platform composer, and polls the charge
           until it is paid.
         </p>
+        <p>
+          <a className="btn btn-ghost btn-sm" href="/held-extension.zip" download>
+            Download held-extension.zip ↓
+          </a>
+        </p>
         <ol className="api-steps">
+          <li>Download <span className="mono">held-extension.zip</span> and unzip it.</li>
           <li>Open <span className="mono">chrome://extensions</span> and enable Developer mode.</li>
-          <li>Choose <strong>Load unpacked</strong> and select the <span className="mono">extension/</span> folder.</li>
-          <li>Open the popup and set the API URL and API key. The local demo key is <span className="mono">held_demo_key</span>.</li>
+          <li>Choose <strong>Load unpacked</strong> and select the unzipped <span className="mono">held-extension/</span> folder.</li>
+          <li>Open the popup and set the API URL and API key. The local API key is <span className="mono">held_demo_key</span>.</li>
           <li>Open X Messages or Instagram Direct. In a thread, the Held panel appears on the current conversation.</li>
         </ol>
         <p className="muted small">
@@ -110,7 +116,7 @@ POST /v1/charges/chg_.../refund
         <h2 className="h3">Fiber settlement</h2>
         <p className="muted">
           Held uses Fiber's payment channels for the held funds. The server ships with a mock rail for the
-          hosted demo and a JSON-RPC rail for a real Fiber node. The RPC rail is verified against live
+          hosted preview and a JSON-RPC rail for a real Fiber node. The RPC rail is verified against live
           Fiber testnet nodes (FNN v0.10.1): invoice creation, automatic Paid detection, and release on reply.{' '}
           <a className="link-quiet" href="#/proof">See the testnet proof →</a>
         </p>
@@ -130,9 +136,10 @@ settle_invoice {
 // The charge only becomes "held" and delivered after the invoice is Paid.
 // No reply by the deadline -> refund + bond penalty from the creator's escrow.`}</pre>
         <p className="muted small">
-          Set <span className="mono">FIBER_RPC_URL=http://127.0.0.1:8227</span> and
-          <span className="mono"> FIBER_CURRENCY=Fibt</span> to use the node. The mock rail is the
-          default so the demo runs without a channel.
+          Set <span className="mono">FIBER_RPC_URL=http://127.0.0.1:8227</span>,
+          <span className="mono"> FIBER_CURRENCY=Fibt</span> and
+          <span className="mono"> FIBER_SHANNONS_PER_UNIT</span> to use the node. The mock rail is the
+          default so the preview runs without a channel.
         </p>
       </section>
 

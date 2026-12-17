@@ -4,7 +4,6 @@ import HomePage from './pages/Home'
 import FlowPage from './pages/Flow'
 import ApiPage from './pages/ApiDocs'
 import PayPage from './pages/Pay'
-import DemoPage from './pages/Demo'
 import ProofPage from './pages/Proof'
 import Landing from './pages/Landing'
 import CreatorPage from './pages/Creator'
@@ -50,15 +49,14 @@ function Nav() {
       <div className="wrap nav-inner">
         <Logo />
         <nav className="nav-links" aria-label="Main">
-          <a href="#/demo">Demo</a>
           <a href="#/flow">Live flow</a>
           <a href="#/api">API</a>
           <a href="#/proof">Proof</a>
           <a href="#/console">Console</a>
         </nav>
-        <a className="wallet" href="#/api">
+        <a className="wallet" href="/held-extension.zip" download>
           <span className="wallet-dot" />
-          Plugin + API
+          Download plugin
         </a>
       </div>
     </header>
@@ -71,7 +69,7 @@ function DemoBar() {
     <div className={`demo-bar ${open ? 'is-open' : ''}`}>
       {open && (
         <div className="demo-panel">
-          <p className="demo-title">Demo clock</p>
+          <p className="demo-title">Settlement clock</p>
           <p className="demo-copy">
             Guarantees settle against a clock. Move it forward to watch a missed reply refund itself and
             charge the creator's bond.
@@ -90,7 +88,7 @@ function DemoBar() {
         </div>
       )}
       <button className="demo-toggle" onClick={() => setOpen((value) => !value)}>
-        {open ? 'Close demo controls' : 'Demo controls'}
+        {open ? 'Close clock controls' : 'Clock controls'}
       </button>
     </div>
   )
@@ -108,8 +106,9 @@ function Footer() {
           </p>
         </div>
         <p className="footer-note">
-          Demo · the hosted flow uses the same pure gateway state machine as the API. The local ledger and
-          mock Fiber rail are disclosed; production runs on a Fiber node.
+          Preview environment · the hosted flow runs the same pure gateway state machine as the API in your
+          browser. Payments in this preview use MockFiberRail and no real funds move; the API also ships
+          FiberRpcRail, verified on Fiber testnet. Production runs on a Fiber node.
         </p>
       </div>
     </footer>
@@ -135,9 +134,7 @@ export default function App() {
   }, [segments.join('/')])
 
   let page
-  if (segments[0] === 'demo') {
-    page = <DemoPage />
-  } else if (segments[0] === 'proof') {
+  if (segments[0] === 'proof') {
     page = <ProofPage />
   } else if (segments[0] === 'flow') {
     page = <FlowPage />

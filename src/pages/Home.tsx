@@ -18,11 +18,11 @@ export default function HomePage() {
               <a className="btn btn-primary" href="#/flow">
                 Try the live flow
               </a>
-              <a className="btn btn-ghost" href="#/api">
-                Install the plugin
+              <a className="btn btn-ghost" href="/held-extension.zip" download>
+                Download plugin
               </a>
-              <a className="btn btn-quiet" href="#/demo">
-                Watch demo · 2:48
+              <a className="btn btn-quiet" href="#/api">
+                API reference
               </a>
             </div>
             <ul className="trust-row">
@@ -230,10 +230,9 @@ export default function HomePage() {
       <section className="wrap section">
         <div className="console-strip card">
           <div>
-            <p className="eyebrow">The old demo is still here</p>
+            <p className="eyebrow">Escrow console</p>
             <p className="muted">
-              The escrow engine, creator pages, receipts, and the Fiber rail adapter are in the console
-              for a deeper look.
+              Inspect the escrow engine, creator pages, receipts, and the Fiber rail adapter.
             </p>
           </div>
           <a className="btn btn-ghost btn-sm" href="#/console">
