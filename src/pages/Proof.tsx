@@ -8,6 +8,8 @@ const STEPS = [
   ['3', 'Real Fiber payment', 'Payer node called send_payment with the invoice address. get_payment reached Success (fee 0x0); the creator node get_invoice flipped Open → Paid.'],
   ['4', 'Gateway detected settlement', 'The invoice watcher saw Paid and moved the charge to held with delivered: true, starting the 24h reply window.'],
   ['5', 'Creator reply releases', 'POST /v1/charges/:id/reply returned answered — the reply is the release proof.'],
+  ['6', 'Missed reply → reverse Fiber refund', 'A separate testnet charge was paid and then refunded on the deadline: the creator node paid an 18 CKB refund invoice (15 CKB + 3 CKB bond penalty) back to the payer node (payment 0xe5cfd3f5…4e184b80, Success). Net channel movement: payer +3 CKB, creator −3 CKB; bond 120 → 117.'],
+  ['7', 'Hosted Live page on production', 'The /#/live page on held-dm.vercel.app ran the full flow through this gateway: real invoice 0x45828476…3a7940fd paid Success and released on reply, plus a paid invoice and reverse Fiber refund both reaching Success on separate charges.'],
 ]
 
 export default function ProofPage() {
@@ -67,9 +69,9 @@ export default function ProofPage() {
             Exactly 15 CKB (1,500,000,000 shannons) moved over the channel when the invoice settled.
           </p>
           <p className="muted small">
-            The hosted preview still uses <code>MockFiberRail</code> because no Fiber node is attached to
-            Vercel. Set <code>FIBER_RPC_URL</code> on the reference gateway to use this verified rail.
-            Refunds on the real rail are still ledger-level transitions, not reverse Fiber payments yet.
+            The hosted <a className="link-quiet" href="#/live">Live page</a> connects to this gateway on CKB
+            testnet with a faucet-funded testnet demo payer and a daily cap. The <a className="link-quiet" href="#/flow">preview flow</a> runs
+            the same state machine in the browser for instant checks. No real money moves on testnet.
           </p>
         </section>
       </div>
@@ -93,12 +95,13 @@ export default function ProofPage() {
         <div>
           <p className="eyebrow">Try the flow</p>
           <p className="muted small">
-            The hosted flow runs the same state machine with a mock rail. The plugin is verified on a mock X
-            DM page; the real rail code and evidence are in the repository.
+            The hosted Live page runs this verified Fiber testnet rail; the browser preview runs the same
+            state machine with `MockFiberRail`. The plugin is verified on the mock X DM page; evidence and
+            source are in the repository.
           </p>
         </div>
         <div className="demo-links">
-          <a className="btn btn-ghost btn-sm" href="#/flow">Live flow →</a>
+          <a className="btn btn-ghost btn-sm" href="#/live">Open the live page →</a>
           <a className="btn btn-ghost btn-sm" href="#/">Home →</a>
           <a
             className="btn btn-ghost btn-sm"

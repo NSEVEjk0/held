@@ -39,6 +39,9 @@ export interface GatewayCharge {
   penalty: number
   invoiceId?: string
   invoiceAddress?: string
+  refundInvoice?: string
+  refundPaymentHash?: string
+  refundStatus?: string
   paymentUrl?: string
   createdAt: number
   paidAt?: number

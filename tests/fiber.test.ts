@@ -77,6 +77,13 @@ describe('FiberRpcRail (FNN v0.10.x JSON-RPC)', () => {
     expect(seen[0].method).toBe('get_invoice')
     expect(seen[0].params[0]).toEqual({ payment_hash: '0x' + 'cd'.repeat(32) })
     expect(result.status).toBe('Paid')
+
+    await rail.payInvoice('fibt1invoice')
+    expect(seen[1].method).toBe('send_payment')
+    expect(seen[1].params[0]).toEqual({ invoice: 'fibt1invoice' })
+    await rail.getPayment('0x' + 'ef'.repeat(32))
+    expect(seen[2].method).toBe('get_payment')
+    expect(seen[2].params[0]).toEqual({ payment_hash: '0x' + 'ef'.repeat(32) })
   })
 
   it('surfaces FNN JSON-RPC errors and malformed invoice responses', async () => {

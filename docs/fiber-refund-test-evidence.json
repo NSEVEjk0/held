@@ -1,0 +1,68 @@
+{
+  "channel_id": "0x430f748e477bc5ce3f00d634ada15201007d37ebfdfd8ef942253543e6eef12f",
+  "balances_before": {
+    "node1_local": 38400000000,
+    "node1_remote": 1600000000,
+    "node2_local": 1600000000,
+    "node2_remote": 38400000000
+  },
+  "inbound": {
+    "charge_id": "chg_mxrdmq9muci9w",
+    "status": "paywalled",
+    "invoiceId": "0xd9eef3cc0cfd53ddfcb45a02a2546507c0f26b807437f9bbeb935b51f00f1d9b",
+    "invoiceAddress": "fibt15000000001peucv7vf6h6gfw0pmm6vkkg55f3eywejgh2wd0p69uah3430zwvk6ll065efu8z9hgq9l3ndtvgx9x8fd4reuc3d5452f4q6r9e6mjhs9ps6afwkg2p68u6g2ny29c7jhm0vaelljhmucxcgjtjew5hs6f8dtd577mzpsy0950m8qm44fag90xnjl9qrmxxw69xtkzum8fsg0dwj3zxvrz565nxxq3fc99vtcpfqywaca2mzsqqgclklt549f0vlm5kncz2e4sqlrz6m8vf8jc09phfm34szg38qhgtjsdjrh3ggg83034ge05fsv5ra0tj7deexgugunguecqp2x47z3a0ynfuywyazd9jg2nf9d0p65cpsc83z2",
+    "amount": 15,
+    "penalty": 3
+  },
+  "pay": {
+    "status": 200,
+    "charge_status": "held",
+    "delivered": true,
+    "fiber": {
+      "payment_hash": "0xd9eef3cc0cfd53ddfcb45a02a2546507c0f26b807437f9bbeb935b51f00f1d9b",
+      "status": "Success",
+      "fee": "0x0",
+      "invoice_address": "fibt15000000001peucv7vf6h6gfw0pmm6vkkg55f3eywejgh2wd0p69uah3430zwvk6ll065efu8z9hgq9l3ndtvgx9x8fd4reuc3d5452f4q6r9e6mjhs9ps6afwkg2p68u6g2ny29c7jhm0vaelljhmucxcgjtjew5hs6f8dtd577mzpsy0950m8qm44fag90xnjl9qrmxxw69xtkzum8fsg0dwj3zxvrz565nxxq3fc99vtcpfqywaca2mzsqqgclklt549f0vlm5kncz2e4sqlrz6m8vf8jc09phfm34szg38qhgtjsdjrh3ggg83034ge05fsv5ra0tj7deexgugunguecqp2x47z3a0ynfuywyazd9jg2nf9d0p65cpsc83z2",
+      "rail": "Fiber testnet (Fibt) \u00b7 demo payer node"
+    }
+  },
+  "refund": {
+    "status": 200,
+    "charge": {
+      "id": "chg_mxrdmq9muci9w",
+      "status": "refunded",
+      "amount": 15,
+      "penalty": 3,
+      "refundInvoice": "fibt18000000001p6yhdzteuhjgfw0pnm6vk0pa0ds9f0da4afwd0pu7wf6z7hplj7yw9n0545xkumjxqs99p229c6jmekfdzfkfamt02sdw6zturaxnqvfj9kfcmu4yv6tha59xgd02pthmwfcc8m2u6s4uxjdll5szeagf9c2xxt8l4dvqh9vrsyczhx0exgwm0zwdn5p6dexgcuyjvcn9s09qncpcvz5dwm3pkk6wxhfw2nd9rrvw6nz4pru0qpg6rywv57sxhr5xuxrcj8su83f9qvuk3ekr624m6mrguuez8qqnjxxtuzppkuls7k687xt8lkjn3najzp9cd079l5ln06qazkjzg7xyrnfztgp8a22cnwcwtddwxjf4g6pgp20p32l",
+      "refundPaymentHash": "0xe5cfd3f50dbc5ca4836246d464994ec676c4fd2c21fa9991e84a1ba44e184b80",
+      "refundStatus": "Success"
+    },
+    "fiberRefund": {
+      "payment_hash": "0xe5cfd3f50dbc5ca4836246d464994ec676c4fd2c21fa9991e84a1ba44e184b80",
+      "status": "Success",
+      "fee": "0x0",
+      "invoice_address": "fibt18000000001p6yhdzteuhjgfw0pnm6vk0pa0ds9f0da4afwd0pu7wf6z7hplj7yw9n0545xkumjxqs99p229c6jmekfdzfkfamt02sdw6zturaxnqvfj9kfcmu4yv6tha59xgd02pthmwfcc8m2u6s4uxjdll5szeagf9c2xxt8l4dvqh9vrsyczhx0exgwm0zwdn5p6dexgcuyjvcn9s09qncpcvz5dwm3pkk6wxhfw2nd9rrvw6nz4pru0qpg6rywv57sxhr5xuxrcj8su83f9qvuk3ekr624m6mrguuez8qqnjxxtuzppkuls7k687xt8lkjn3najzp9cd079l5ln06qazkjzg7xyrnfztgp8a22cnwcwtddwxjf4g6pgp20p32l",
+      "direction": "creator node -> payer node",
+      "testnet_demo_refund": true
+    }
+  },
+  "refund_invoice_on_payer_node": {
+    "status": "Paid",
+    "payment_hash": "0xe5cfd3f50dbc5ca4836246d464994ec676c4fd2c21fa9991e84a1ba44e184b80"
+  },
+  "balances_after": {
+    "node1_local": 38700000000,
+    "node1_remote": 1300000000,
+    "node2_local": 1300000000,
+    "node2_remote": 38700000000
+  },
+  "deltas": {
+    "node1_local_change": 300000000,
+    "node2_local_change": -300000000
+  },
+  "creator_after": {
+    "bond": 117,
+    "kept": 47,
+    "broken": 2
+  }
+}

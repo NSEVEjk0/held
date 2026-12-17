@@ -115,9 +115,10 @@ POST /v1/charges/chg_.../refund
       <section className="api-section">
         <h2 className="h3">Fiber settlement</h2>
         <p className="muted">
-          Held uses Fiber's payment channels for the held funds. The server ships with a mock rail for the
-          hosted preview and a JSON-RPC rail for a real Fiber node. The RPC rail is verified against live
-          Fiber testnet nodes (FNN v0.10.1): invoice creation, automatic Paid detection, and release on reply.{' '}
+          Held uses Fiber's payment channels for the held funds. The server ships with a preview rail for
+          browser checks and a JSON-RPC rail for a real Fiber node. The RPC rail powers the hosted Live page
+          and is verified against Fiber testnet nodes (FNN v0.10.1): invoice creation, automatic Paid
+          detection, release on reply and reverse Fiber refunds.{' '}
           <a className="link-quiet" href="#/proof">See the testnet proof →</a>
         </p>
         <pre className="code-block">{`// FNN JSON-RPC, testnet
@@ -138,8 +139,9 @@ settle_invoice {
         <p className="muted small">
           Set <span className="mono">FIBER_RPC_URL=http://127.0.0.1:8227</span>,
           <span className="mono"> FIBER_CURRENCY=Fibt</span> and
-          <span className="mono"> FIBER_SHANNONS_PER_UNIT</span> to use the node. The mock rail is the
-          default so the preview runs without a channel.
+          <span className="mono"> FIBER_SHANNONS_PER_UNIT</span> and
+          <span className="mono"> FIBER_PAYER_RPC_URL</span> to run the live testnet flow. Without them the
+          server uses the preview rail so local checks run without a channel.
         </p>
       </section>
 
@@ -152,9 +154,9 @@ npm run dev      # http://localhost:5173
 # local API key
 authorization: Bearer held_demo_key`}</pre>
         <p className="muted small">
-          The reference server keeps state in memory. In production, replace the store with a database
-          and keep the Fiber node and API keys on the server. The hosted flow page uses the same pure
-          state machine as the API.
+          The reference server persists creators and charges when <span className="mono">HELD_DATA_PATH</span> is set,
+          supports per-creator API keys, signed Fiber webhooks, idempotency keys and rate limiting. The hosted
+          live page and flow preview both run the same pure gateway state machine.
         </p>
       </section>
     </main>

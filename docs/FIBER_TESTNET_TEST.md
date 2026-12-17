@@ -60,3 +60,23 @@ curl -s -X POST -H 'Content-Type: application/json' \
 4. Wait for `state_name: "ChannelReady"` via `list_channels` on both nodes.
 5. Start the Held gateway with `FIBER_RPC_URL=http://127.0.0.1:8237` as above.
 6. `POST /v1/inbound` → read `charge.invoiceAddress` → pay it from Node 1 with `send_payment` → watch the charge become `held` → reply.
+
+## Reverse Fiber refund + bond penalty test (2026-12-17)
+
+A second testnet run verified the complete ghost-refund path with real Fiber payments.
+
+1. `POST /v1/inbound` created charge `chg_mxrdmq9muci9w` with invoice `0xd9eef3cc0cfd53ddfcb45a02a2546507c0f26b807437f9bbeb935b51f00f1d9b` (15 CKB).
+2. The hosted-style payer flow (`POST /v1/pay/chg_mxrdmq9muci9w/pay`) paid the invoice from the payer node: `get_payment` reached `Success`, receiver `get_invoice` reported `Paid`, and the gateway moved the charge to `held` with `delivered: true`.
+3. `POST /v1/charges/chg_mxrdmq9muci9w/refund` with `simulateDeadline: true` created an 18 CKB refund invoice on the payer node (15 CKB amount + 3 CKB bond penalty) and the creator node paid it with `send_payment`:
+   - Refund payment hash: `0xe5cfd3f50dbc5ca4836246d464994ec676c4fd2c21fa9991e84a1ba44e184b80`
+   - Payer node invoice status: `Paid` · creator payment `get_payment`: `Success`
+4. Channel movement: payer local balance 384 CKB → 387 CKB (+3 CKB net), creator local balance 16 CKB → 13 CKB (−3 CKB net) — the 15 CKB payment returned and the 3 CKB bond penalty moved from the creator node to the payer.
+5. Creator state after refund: bond `120 → 117`, `broken: 1 → 2`.
+
+Raw results: [`fiber-refund-test-evidence.json`](fiber-refund-test-evidence.json).
+
+## Hosted live page verification (2026-12-17)
+
+The hosted `/#/live` page was run against the public gateway connected to the same Fiber testnet nodes. Clicking **Send a test DM** created a real invoice, **Pay on Fiber testnet** settled it from the testnet demo payer node (payment hash `0x45828476917450891fbb53009b757cfa01e54c86467685572f4d97f13a7940fd`, status `Success`), and **Send reply** moved the charge to `answered`. A separate hosted run verified the **Simulate missed reply → refund** path: paid invoice `0xea804e49f825f946cfa21c339cefc55302bf1e8b928da47297f2a1ed92564c89` and reverse refund payment `0x4f64ade3edf034ff01b5274cca5e3752a15b82f2400af8deb09ca763ce0c97e0` both reached `Success`.
+
+Operational controls on the gateway: persistent JSON store (`HELD_DATA_PATH`), per-creator API keys (`HELD_CREATOR_KEYS`), multiple global keys (`HELD_API_KEYS`), HMAC-SHA256 webhook signatures (`FIBER_WEBHOOK_SECRET`), `Idempotency-Key` support on inbound, per-IP rate limiting (`HELD_RATE_LIMIT_PER_MIN`), automatic deadline refunds (`HELD_SCHEDULER_MS`), and a daily cap on the testnet demo payer (`FIBER_DEMO_DAILY_LIMIT_UNITS`).

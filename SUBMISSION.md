@@ -13,7 +13,8 @@ Fiber Network "Show Me the Use Case" Product Hackathon · 2026
 ## Links
 
 - **Hosted product interface:** https://held-dm.vercel.app
-- **Live flow (gateway simulator):** https://held-dm.vercel.app/#/flow
+- **Live on Fiber testnet:** https://held-dm.vercel.app/#/live
+- **Flow preview:** https://held-dm.vercel.app/#/flow
 - **API reference:** https://held-dm.vercel.app/#/api
 - **Fiber testnet proof:** https://held-dm.vercel.app/#/proof
 - **Extension demo page:** https://held-dm.vercel.app/dm-demo.html
@@ -40,20 +41,19 @@ Only the creator installs the plugin (a Manifest V3 browser extension on the exi
 
 ## Technical breakdown — Fiber Network and CKB
 
-- `server/fiber.mjs` defines two payment rails behind one interface: `MockFiberRail` (default for the hosted demo) and `FiberRpcRail`, which calls a Fiber node's JSON-RPC endpoint at `FIBER_RPC_URL` (default `http://127.0.0.1:8227`) using `new_invoice`, `get_invoice`, and `settle_invoice`, in `Fibt` on testnet. Amounts are sent as hex shannons.
+- `server/fiber.mjs` defines two payment rails behind one interface: `MockFiberRail` (browser preview / local testing) and `FiberRpcRail`, which calls a Fiber node's JSON-RPC endpoint at `FIBER_RPC_URL` (default `http://127.0.0.1:8227`) using `new_invoice`, `get_invoice`, `settle_invoice`, `send_payment` and `get_payment`, in `Fibt` on testnet. Amounts are sent as hex shannons. The hosted `/#/live` page runs on `FiberRpcRail` against a testnet node and payer node.
 - The gateway (`server/index.mjs`) owns the charge lifecycle: `POST /v1/inbound` returns a paywall without delivering the message; payment settlement flips the charge to `held` and starts the reply clock; `POST /v1/charges/:id/reply` is the release proof; `decline` refunds with no penalty; `refund` returns the amount plus the bond penalty; `POST /v1/webhooks/fiber` receives Fiber invoice events.
 - The state machine lives in `src/lib/gateway.ts` (`paywalled → held → answered`, or `held → refunded / declined`) and is shared by the plugin's API, the hosted flow simulator and the tests. The plugin keeps a local fallback when the API is offline.
-- **Verification:** 37 unit tests (escrow + gateway + Fiber rail), 21 hosted/API/proof/mock-page browser checks, and 10 extension checks that load the unpacked plugin in Chromium and drive the full flow: stranger DM → locked → paywall sent → paid → held → reply → released. The real `FiberRpcRail` was also run end-to-end against two `fnn v0.10.1` nodes on CKB testnet: a real 15 CKB `Fibt` invoice (`0x11e088e9…3c00e5a`) was paid, detected as `Paid` by the gateway, moved to `held` + delivered, and released by a reply; balances moved by 15 CKB on channel `0x430f748e…eef12f`. Evidence: `docs/FIBER_TESTNET_TEST.md` and `docs/fiber-testnet-evidence.json`.
+- **Verification:** 37 unit tests (escrow + gateway + Fiber rail), 24 hosted/API/live/proof/mock-page browser checks, and 10 extension checks that load the unpacked plugin in Chromium and drive the full flow: stranger DM → locked → paywall sent → paid → held → reply → released. The real `FiberRpcRail` was run end-to-end against two `fnn v0.10.1` nodes on CKB testnet: a real 15 CKB `Fibt` invoice (`0x11e088e9…3c00e5a`) was paid, detected as `Paid`, moved to `held` + delivered, and released on reply. A reverse Fiber refund (`0xe5cfd3f5…4e184b80`, 18 CKB = payment + 3 CKB bond penalty) was paid from the creator node to the payer node, moving net 3 CKB of bond penalty (bond 120 → 117). The hosted `/#/live` page ran the full flow on production against the gateway (real payment `0x45828476…3a7940fd`; reverse refund `0x4f64ade3…ce0c97e0`). Gateway hardening includes persisted state (`HELD_DATA_PATH`), per-creator keys, HMAC-signed webhook verification, idempotency keys, rate limiting and an automatic deadline scheduler. Evidence: `docs/FIBER_TESTNET_TEST.md`, `docs/fiber-testnet-evidence.json`, `docs/fiber-refund-test-evidence.json`.
 
 ## Real vs. simulated
 
-- **Real and working:** Manifest V3 plugin (X, Instagram and mock adapters), gateway HTTP API, shared state machine, Fiber webhook handling, `FiberRpcRail` (`new_invoice`, `get_invoice`, `settle_invoice`) verified end-to-end on CKB testnet with two real FNN v0.10.1 nodes and a 15 CKB `Fibt` payment, 68 automated checks.
-- **Simulated and disclosed:** the hosted flow and extension demo settle payments through `MockFiberRail` because the static hosted site has no Fiber node attached; the hosted flow uses an in-browser ledger and the API uses an in-memory store. No real funds move in the demo. Refunds on the real rail are still ledger-level transitions, not reverse Fiber payments. The X/Instagram adapters are exercised against the mock DM page, not live platform DOM.
-- **Production requirements:** a Fiber node wired to the gateway (tested on testnet), verified webhook signatures, reverse Fiber payments for refunds, persistent storage, bond custody, authenticated API access, and live adapter validation.
+- **Real and working:** Manifest V3 plugin (X, Instagram and mock adapters), gateway HTTP API, shared state machine, Fiber webhook handling with HMAC signatures, persisted store, per-creator API keys, idempotency, rate limiting and deadline scheduler. `FiberRpcRail` (`new_invoice`, `get_invoice`, `settle_invoice`, `send_payment`, `get_payment`) is verified on CKB testnet with two real FNN v0.10.1 nodes: a 15 CKB `Fibt` payment was detected and released, and an 18 CKB reverse Fiber refund (including the 3 CKB bond penalty) was paid from the creator node back to the payer node. The hosted `/#/live` page ran the full cycle on production against the testnet gateway. 71 automated checks.
+- **Testnet vs. production:** the `/#/live` page settles real testnet `Fibt` through the gateway with a faucet-funded testnet payer node capped daily; the `/#/flow` preview runs the same state machine in the browser. No real money moves. X/Instagram adapters are exercised against the mock X DM page; live platform DOM validation and funded mainnet bond custody are the next integration steps.
 
 ## Roadmap and go-to-market
 
-- **Phase 1 (weeks 1–4):** harden the verified Fiber testnet rail (webhook verification, reverse payments for refunds, persistent store), ship the plugin beta to the first 10–20 creators.
+- **Phase 1 (weeks 1–4):** live X/Instagram validation, multi-tenant hosted gateway, funded bond custody contract, plugin beta to the first 10–20 creators.
 - **Phase 2 (months 2–3):** hosted gateway so creators do not run a node; onboarding, bond management, public promise scores; X/Instagram adapter maintenance.
 - **Phase 3 (months 4–6):** additional DM surfaces, dispute and bond marketplace, revenue share on settled guarantees; growth through creator communities and paid-DM creators.
 

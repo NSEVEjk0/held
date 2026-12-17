@@ -15,7 +15,7 @@ export default function HomePage() {
               money is held until you reply. No new inbox, no custody, no ghosting.
             </p>
             <div className="cta-row">
-              <a className="btn btn-primary" href="#/flow">
+              <a className="btn btn-primary" href="#/live">
                 Try the live flow
               </a>
               <a className="btn btn-ghost" href="/held-extension.zip" download>

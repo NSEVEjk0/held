@@ -148,6 +148,10 @@ async function freshPage() {
   const zipResponse = await page.request.get(`${BASE}/held-extension.zip`)
   zipResponse.status() === 200 ? ok('plugin download is served') : fail(`plugin zip missing: ${zipResponse.status()}`)
 
+  await page.goto(`${BASE}/#/live`)
+  await page.waitForSelector('.live-page')
+  ok('live Fiber page renders')
+
   await page.goto(`${BASE}/#/proof`)
   await page.waitForSelector('.proof-page')
   const proof = await page.textContent('main')

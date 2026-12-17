@@ -119,6 +119,16 @@ export class FiberRpcRail {
   async settleInvoice(invoiceId, preimage) {
     return this.rpc('settle_invoice', { payment_hash: invoiceId, payment_preimage: preimage })
   }
+
+  /** Pays a Fiber invoice from this node (`send_payment`). Returns the created payment record. */
+  async payInvoice(invoiceAddress) {
+    return this.rpc('send_payment', { invoice: invoiceAddress })
+  }
+
+  /** Reads outbound payment status (`get_payment`) by payment hash. */
+  async getPayment(paymentHash) {
+    return this.rpc('get_payment', { payment_hash: paymentHash })
+  }
 }
 
 export { SHANNONS_PER_UNIT }

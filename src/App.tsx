@@ -5,6 +5,7 @@ import FlowPage from './pages/Flow'
 import ApiPage from './pages/ApiDocs'
 import PayPage from './pages/Pay'
 import ProofPage from './pages/Proof'
+import LivePage from './pages/Live'
 import Landing from './pages/Landing'
 import CreatorPage from './pages/Creator'
 import InboxPage from './pages/Inbox'
@@ -49,7 +50,8 @@ function Nav() {
       <div className="wrap nav-inner">
         <Logo />
         <nav className="nav-links" aria-label="Main">
-          <a href="#/flow">Live flow</a>
+          <a href="#/live">Live</a>
+          <a href="#/flow">Preview</a>
           <a href="#/api">API</a>
           <a href="#/proof">Proof</a>
           <a href="#/console">Console</a>
@@ -106,9 +108,8 @@ function Footer() {
           </p>
         </div>
         <p className="footer-note">
-          Preview environment · the hosted flow runs the same pure gateway state machine as the API in your
-          browser. Payments in this preview use MockFiberRail and no real funds move; the API also ships
-          FiberRpcRail, verified on Fiber testnet. Production runs on a Fiber node.
+          CKB testnet live · the Live page settles real testnet Fibt through the FiberRpcRail gateway. The
+          preview flow runs the same state machine in your browser. No real money moves on testnet.
         </p>
       </div>
     </footer>
@@ -134,7 +135,9 @@ export default function App() {
   }, [segments.join('/')])
 
   let page
-  if (segments[0] === 'proof') {
+  if (segments[0] === 'live') {
+    page = <LivePage />
+  } else if (segments[0] === 'proof') {
     page = <ProofPage />
   } else if (segments[0] === 'flow') {
     page = <FlowPage />
