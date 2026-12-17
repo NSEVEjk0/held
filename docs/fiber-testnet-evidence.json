@@ -1,0 +1,80 @@
+{
+  "channel": {
+    "channel_id": "0x430f748e477bc5ce3f00d634ada15201007d37ebfdfd8ef942253543e6eef12f",
+    "node1_pubkey": "0371a8e875ccb1e37fe3f0d038e4bb2480aa199ad5ba03246fca4a0181b9634392",
+    "node2_pubkey": "03ffecf86b900d6e2f04a43321d3d993463e0c18bc8d7f5be6ade7d079a4a98d53",
+    "state": "ChannelReady",
+    "before": {
+      "node1_local": 39000000000,
+      "node1_remote": 1000000000,
+      "node2_local": 1000000000,
+      "node2_remote": 39000000000
+    },
+    "after": {
+      "node1_local": 37500000000,
+      "node1_remote": 2500000000,
+      "node2_local": 2500000000,
+      "node2_remote": 37500000000
+    }
+  },
+  "inbound": {
+    "status": 200,
+    "action": "paywall",
+    "charge_id": "chg_mxrauslx019z5",
+    "charge_status": "paywalled",
+    "amount": 15,
+    "penalty": 3,
+    "invoiceId": "0x11e088e94d55de98383c2f38dd892766ce5af433bf3097a1de5d6f5683c00e5a",
+    "invoiceAddress": "fibt15000000001peucv7vf6h6gfw0pmm6vk35u28g2sl9vn7ju67qnszma9hfmx0zfp43aayyhfzl3tvltgq5jmpgm49jpuw7f0tmfhp7rs87qajvk67zkzezcuhhpqttfp072xawhv7nszpyydmpmpn0wtvf6sg0yx7pzyr994hpjj24xxsfft7gyj9tsulqasem3vxeqdzac24qcgdzjqwhv3w3nxuum56xfz9v4aavck4hgukfc274vaghsfaw97qntt2fx220yp4q95xzvylsu5c3gf463f0ne7ug34dxtxdwutk2qf2zxes55tewrm8l8drw85s5587qh7jfnzhk8600y97eawq3flwmj7yptmg2rr07cadq6hkrggsqavr73w",
+    "paymentUrl": "https://held-dm.vercel.app/#/pay/chg_mxrauslx019z5"
+  },
+  "demo_pay_guard": {
+    "status": 409,
+    "body": {
+      "error": "demo_checkout_disabled",
+      "message": "Real Fiber rail active: pay the Fiber invoice; settlement is detected by the gateway."
+    }
+  },
+  "invoice_before": {
+    "status": "Open",
+    "payment_hash": "0x11e088e94d55de98383c2f38dd892766ce5af433bf3097a1de5d6f5683c00e5a",
+    "amount_hex": "0x59682f00",
+    "currency": "Fibt",
+    "invoice_address": "fibt15000000001peucv7vf6h6gfw0pmm6vk35u28g2sl9vn7ju67qnszma9hfmx0zfp43aayyhfzl3tvltgq5jmpgm49jpuw7f0tmfhp7rs87qajvk67zkzezcuhhpqttfp072xawhv7nszpyydmpmpn0wtvf6sg0yx7pzyr994hpjj24xxsfft7gyj9tsulqasem3vxeqdzac24qcgdzjqwhv3w3nxuum56xfz9v4aavck4hgukfc274vaghsfaw97qntt2fx220yp4q95xzvylsu5c3gf463f0ne7ug34dxtxdwutk2qf2zxes55tewrm8l8drw85s5587qh7jfnzhk8600y97eawq3flwmj7yptmg2rr07cadq6hkrggsqavr73w"
+  },
+  "send_payment": {
+    "result": {
+      "payment_hash": "0x11e088e94d55de98383c2f38dd892766ce5af433bf3097a1de5d6f5683c00e5a",
+      "payment_preimage": null,
+      "status": "Created",
+      "created_at": "0x1a283201271",
+      "last_updated_at": "0x1a283201271",
+      "failed_error": null,
+      "fee": "0x0",
+      "custom_records": null
+    },
+    "error": null
+  },
+  "payment": {
+    "payment_hash": "0x11e088e94d55de98383c2f38dd892766ce5af433bf3097a1de5d6f5683c00e5a",
+    "status": "Success",
+    "fee": "0x0",
+    "failed_error": null
+  },
+  "held": {
+    "charge_id": "chg_mxrauslx019z5",
+    "status": "held",
+    "delivered": true,
+    "paidAt": 1797496247394,
+    "deadline": 1797582647394
+  },
+  "invoice_after": {
+    "status": "Paid"
+  },
+  "reply": {
+    "status": 200,
+    "charge_status": "answered",
+    "reply": "Send the portfolio link and I will mark up the first three pieces.",
+    "repliedAt": 1797496247930
+  }
+}

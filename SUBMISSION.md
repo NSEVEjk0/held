@@ -38,17 +38,17 @@ Held is a browser-extension plugin and gateway API for creators on X and Instagr
 - `server/fiber.mjs` defines two payment rails behind one interface: `MockFiberRail` (default for the hosted demo) and `FiberRpcRail`, which calls a Fiber node's JSON-RPC endpoint at `FIBER_RPC_URL` (default `http://127.0.0.1:8227`) using `new_invoice`, `get_invoice`, and `settle_invoice`, in `Fibt` on testnet. Amounts are sent as hex shannons.
 - The gateway (`server/index.mjs`) owns the charge lifecycle: `POST /v1/inbound` returns a paywall without delivering the message; payment settlement flips the charge to `held` and starts the reply clock; `POST /v1/charges/:id/reply` is the release proof; `decline` refunds with no penalty; `refund` returns the amount plus the bond penalty; `POST /v1/webhooks/fiber` receives Fiber invoice events.
 - The state machine lives in `src/lib/gateway.ts` (`paywalled → held → answered`, or `held → refunded / declined`) and is shared by the plugin's API, the hosted flow simulator and the tests. The plugin keeps a local fallback when the API is offline.
-- **Verification:** 32 unit tests (escrow + gateway), 20 hosted/API/mock-page browser checks, and 10 extension checks that load the unpacked plugin in Chromium and drive the full flow: stranger DM → locked → paywall sent → paid → held → reply → released.
+- **Verification:** 32 unit tests (escrow + gateway), 20 hosted/API/mock-page browser checks, and 10 extension checks that load the unpacked plugin in Chromium and drive the full flow: stranger DM → locked → paywall sent → paid → held → reply → released. The real `FiberRpcRail` was also run end-to-end against two `fnn v0.10.1` nodes on CKB testnet: a real 15 CKB `Fibt` invoice (`0x11e088e9…3c00e5a`) was paid, detected as `Paid` by the gateway, moved to `held` + delivered, and released by a reply; balances moved by 15 CKB on channel `0x430f748e…eef12f`. Evidence: `docs/FIBER_TESTNET_TEST.md` and `docs/fiber-testnet-evidence.json`.
 
 ## Real vs. simulated
 
-- **Real and working:** Manifest V3 plugin (X, Instagram and mock adapters), gateway HTTP API, shared state machine, Fiber webhook handling, `FiberRpcRail` implementation, 62 automated checks.
-- **Simulated and disclosed:** the hosted flow and extension demo settle payments through `MockFiberRail`; the hosted flow uses an in-browser ledger and the API uses an in-memory store. No real funds move in the demo. `FiberRpcRail` is real code but is not connected to a live FNN node in the hosted demo. The X/Instagram adapters are exercised against the mock DM page, not live platform DOM.
-- **Production requirements:** a running Fiber node and verified webhooks, persistent storage, bond custody, authenticated API access, and live adapter validation.
+- **Real and working:** Manifest V3 plugin (X, Instagram and mock adapters), gateway HTTP API, shared state machine, Fiber webhook handling, `FiberRpcRail` (`new_invoice`, `get_invoice`, `settle_invoice`) verified end-to-end on CKB testnet with two real FNN v0.10.1 nodes and a 15 CKB `Fibt` payment, 62 automated checks.
+- **Simulated and disclosed:** the hosted flow and extension demo settle payments through `MockFiberRail` because the static hosted site has no Fiber node attached; the hosted flow uses an in-browser ledger and the API uses an in-memory store. No real funds move in the demo. Refunds on the real rail are still ledger-level transitions, not reverse Fiber payments. The X/Instagram adapters are exercised against the mock DM page, not live platform DOM.
+- **Production requirements:** a Fiber node wired to the gateway (tested on testnet), verified webhook signatures, reverse Fiber payments for refunds, persistent storage, bond custody, authenticated API access, and live adapter validation.
 
 ## Roadmap and go-to-market
 
-- **Phase 1 (weeks 1–4):** connect the gateway to a live Fiber node (`Fibt` testnet), settle real invoices, ship the plugin beta to the first 10–20 creators.
+- **Phase 1 (weeks 1–4):** harden the verified Fiber testnet rail (webhook verification, reverse payments for refunds, persistent store), ship the plugin beta to the first 10–20 creators.
 - **Phase 2 (months 2–3):** hosted gateway so creators do not run a node; onboarding, bond management, public promise scores; X/Instagram adapter maintenance.
 - **Phase 3 (months 4–6):** additional DM surfaces, dispute and bond marketplace, revenue share on settled guarantees; growth through creator communities and paid-DM creators.
 

@@ -110,7 +110,8 @@ POST /v1/charges/chg_.../refund
         <h2 className="h3">Fiber settlement</h2>
         <p className="muted">
           Held uses Fiber's payment channels for the held funds. The server ships with a mock rail for the
-          hosted demo and a JSON-RPC rail for a real Fiber node.
+          hosted demo and a JSON-RPC rail for a real Fiber node. The RPC rail is verified against live
+          Fiber testnet nodes (FNN v0.10.1): invoice creation, automatic Paid detection, and release on reply.
         </p>
         <pre className="code-block">{`// FNN JSON-RPC, testnet
 new_invoice {

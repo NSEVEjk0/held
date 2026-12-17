@@ -1,8 +1,12 @@
 /**
  * Fiber payment rail. The mock rail is used by the local demo and the hosted
- * simulator. The RPC rail talks to a Fiber node's JSON-RPC endpoint
- * (default http://127.0.0.1:8227) using the real `new_invoice` / `settle_invoice`
- * methods; set FIBER_RPC_URL and FIBER_CURRENCY=Fibt to use it.
+ * simulator. The RPC rail talks to a Fiber node (FNN) JSON-RPC endpoint using
+ * the real `new_invoice` / `get_invoice` / `settle_invoice` methods.
+ *
+ * Set FIBER_RPC_URL to an FNN node JSON-RPC endpoint (e.g. http://127.0.0.1:8227)
+ * and FIBER_CURRENCY=Fibt on testnet. Formatted values follow FNN v0.10.x:
+ * amounts are hex shannons, expiry is a hex string, and the payment hash is
+ * read from result.invoice.data.payment_hash.
  */
 
 const SHANNONS_PER_UNIT = 100_000_000n
@@ -11,8 +15,14 @@ function randomId(prefix) {
   return `${prefix}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`
 }
 
-function hexAmount(amount) {
-  return `0x${BigInt(Math.round(amount * 100)).toString(16)}`
+function toShannonsHex(amount, shannonsPerUnit) {
+  const shannons = BigInt(Math.round(amount * shannonsPerUnit))
+  if (shannons <= 0n) throw new Error('Invoice amount must be positive')
+  return `0x${shannons.toString(16)}`
+}
+
+function toHexQuantity(value) {
+  return `0x${BigInt(Math.floor(value)).toString(16)}`
 }
 
 export class MockFiberRail {
@@ -52,9 +62,13 @@ export class MockFiberRail {
 }
 
 export class FiberRpcRail {
-  constructor(url, currency = 'Fibt') {
+  constructor(url, currency = 'Fibt', shannonsPerUnit = Number(process.env.FIBER_SHANNONS_PER_UNIT ?? 100_000_000)) {
     this.url = url
     this.currency = currency
+    this.shannonsPerUnit = shannonsPerUnit
+    if (!Number.isFinite(this.shannonsPerUnit) || this.shannonsPerUnit <= 0) {
+      throw new Error('FIBER_SHANNONS_PER_UNIT must be a positive number')
+    }
     this.nextId = 1
   }
 
@@ -73,17 +87,23 @@ export class FiberRpcRail {
 
   async createInvoice({ amount, description, expirySeconds = 3600 }) {
     const result = await this.rpc('new_invoice', {
-      amount: hexAmount(amount),
+      amount: toShannonsHex(amount, this.shannonsPerUnit),
       currency: this.currency,
       description,
-      expiry: expirySeconds,
+      expiry: toHexQuantity(expirySeconds),
     })
-    const invoiceId = result.payment_hash ?? result.invoice?.payment_hash ?? randomId('inv')
+    const paymentHash =
+      result?.invoice?.data?.payment_hash ?? result?.invoice?.payment_hash ?? result?.payment_hash
+    const invoiceAddress = result?.invoice_address ?? result?.invoice?.invoice_address
+    if (!paymentHash || !invoiceAddress) {
+      throw new Error('Fiber new_invoice response is missing payment_hash or invoice_address')
+    }
     return {
-      invoiceId,
-      invoiceAddress: result.invoice_address,
-      paymentHash: invoiceId,
+      invoiceId: paymentHash,
+      invoiceAddress,
+      paymentHash,
       amount,
+      shannons: Math.round(amount * this.shannonsPerUnit),
       currency: this.currency,
       description,
       status: 'Open',
@@ -91,6 +111,7 @@ export class FiberRpcRail {
     }
   }
 
+  /** Returns { status, invoice_address, invoice } from FNN `get_invoice`. */
   async getInvoice(invoiceId) {
     return this.rpc('get_invoice', { payment_hash: invoiceId })
   }

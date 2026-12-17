@@ -73,7 +73,8 @@ export default function DemoPage() {
             <p className="eyebrow">Disclosure</p>
             <p className="muted">
               Hosted and extension demo payments settle through <code>MockFiberRail</code>; no real funds
-              move. <code>FiberRpcRail</code> is real code but is not connected to a live FNN node here.
+              move in the demo. <code>FiberRpcRail</code> was verified end-to-end against real Fiber
+              testnet nodes (FNN v0.10.1) — see the testnet evidence in the repository.
             </p>
           </section>
           <div className="demo-links">

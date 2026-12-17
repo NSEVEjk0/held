@@ -152,6 +152,8 @@ Copy `.env.example` values into your shell (the reference server reads `process.
 | `HELD_API_KEY` | `held_demo_key` | Bearer token for authenticated endpoints |
 | `FIBER_RPC_URL` | unset | Set to an FNN JSON-RPC endpoint to enable `FiberRpcRail`; unset uses `MockFiberRail` |
 | `FIBER_CURRENCY` | `Fibt` | Fiber currency for invoices (testnet `Fibt`) |
+| `FIBER_SHANNONS_PER_UNIT` | `100000000` | Shannons per Held price unit for real Fiber invoices (1 CKB per unit on testnet demo) |
+| `FIBER_POLL_MS` | `2000` | Invoice polling interval on the real rail |
 
 ## Load the plugin
 
@@ -220,22 +222,32 @@ curl -X POST http://localhost:8787/v1/inbound \
 | Rail | When it runs | Behaviour |
 | --- | --- | --- |
 | `MockFiberRail` | Default — hosted demo and local testing | Creates an invoice object and settles it from the demo checkout. No real funds move. |
-| `FiberRpcRail` | Enabled when `FIBER_RPC_URL` is set | Calls a Fiber node's JSON-RPC endpoint (default `http://127.0.0.1:8227`) using `new_invoice`, `get_invoice`, and `settle_invoice`; currency is `Fibt` on testnet. Amounts are sent as hex shannons (`1 unit = 100,000,000 shannons`). |
+| `FiberRpcRail` | Enabled when `FIBER_RPC_URL` is set | Calls a Fiber node (FNN v0.10.x) JSON-RPC endpoint using `new_invoice`, `get_invoice`, and `settle_invoice`; currency is `Fibt` on testnet. **Verified end-to-end on Fiber testnet** — see [Real Fiber testnet integration test](docs/FIBER_TESTNET_TEST.md). |
 
 ```js
-// FiberRpcRail — server/fiber.mjs
-new_invoice    { amount: "0xf4240", currency: "Fibt", description: "Held: Maya reply", expiry: 3600 }
+// FiberRpcRail — server/fiber.mjs (FNN v0.10.x JSON-RPC)
+new_invoice    { amount: "0x59682f00", currency: "Fibt", description: "Held: Maya reply", expiry: "0xe10" }
 get_invoice    { payment_hash }
 settle_invoice { payment_hash, payment_preimage }
 ```
 
-The gateway lifecycle:
+Amounts are hex shannons. `FIBER_SHANNONS_PER_UNIT` maps a Held price unit to shannons (default `100,000,000`, i.e. 1 CKB per price unit on testnet demo). Expiry is a hex quantity string, and the payment hash is read from `result.invoice.data.payment_hash`.
 
-1. `POST /v1/inbound` creates a charge and a Fiber invoice through the active rail; the message is **not** delivered.
-2. A paid invoice (`POST /v1/webhooks/fiber` with `status: "Paid"`, or `/v1/charges/:id/pay` in the reference flow) flips the charge to `held`, starts the reply window, and delivers the message to the creator's thread.
+The gateway lifecycle on the real rail:
+
+1. `POST /v1/inbound` creates a charge and calls `new_invoice` on the Fiber node; the response includes `charge.invoiceId` (payment hash) and `charge.invoiceAddress` (the `fibt1…` invoice to pay); the message is **not** delivered.
+2. The gateway polls `get_invoice` every `FIBER_POLL_MS` (default 2000 ms). When the invoice reports `Paid`, the charge flips to `held`, the reply window starts, and the message is delivered to the creator's thread. The manual demo checkout (`/v1/pay/:id/pay`, `/v1/charges/:id/pay`) is **disabled** on the real rail — only real Fiber settlement can mark a charge paid.
 3. `POST /v1/charges/:id/reply` is the release proof; `decline` refunds with no penalty; `refund` returns the amount plus the creator's bond penalty.
 
-Production notes: the charge must only become `held` after the Fiber invoice reports `Paid`; verify webhook signatures; keep the API key, Fiber node credentials and webhook secrets server-side; replace the in-memory `Map` store with a database; move bond custody to a contract or a custody provider.
+### Verified on Fiber testnet
+
+On 2026-12-17 the gateway was run against two real `fnn v0.10.1` nodes on CKB testnet with a live `Fibt` channel: a real 15 CKB invoice was created through `POST /v1/inbound`, paid from the payer node, detected as `Paid` by the gateway, moved to `held` + `delivered`, and released by a reply (`answered`). Channel balances moved by exactly 15 CKB.
+
+- **Channel:** `0x430f748e477bc5ce3f00d634ada15201007d37ebfdfd8ef942253543e6eef12f`
+- **Payment hash:** `0x11e088e94d55de98383c2f38dd892766ce5af433bf3097a1de5d6f5683c00e5a`
+- **Evidence:** [`docs/fiber-testnet-evidence.json`](docs/fiber-testnet-evidence.json) · **write-up:** [`docs/FIBER_TESTNET_TEST.md`](docs/FIBER_TESTNET_TEST.md)
+
+Production notes: verify webhook signatures (or rely on `get_invoice` polling); keep the API key, Fiber node credentials and webhook secrets server-side; replace the in-memory `Map` store with a database; move bond custody to a contract or a custody provider; wire the refund path to a reverse Fiber payment.
 
 ## Testing
 
@@ -245,6 +257,7 @@ Production notes: the charge must only become `held` after the Fiber invoice rep
 | `npm run build` | TypeScript type-check (`tsc --noEmit`) + production Vite build |
 | `npm run e2e` | **20 browser checks** — home, gateway flow (pay → reply release, ghost refund), API page, mock DM page, legacy console label |
 | `npm run extension:test` | **10 extension checks** — loads the unpacked plugin in Chromium and drives stranger → locked → paywall sent → paid → reply → released |
+| Fiber testnet run | **Live integration** — two `fnn v0.10.1` testnet nodes, real 15 CKB `Fibt` payment detected by the gateway (`docs/FIBER_TESTNET_TEST.md`) |
 
 Browser checks need a local Chromium/Chrome binary. They default to common system paths; override with `CHROME_PATH=/path/to/chrome`.
 
@@ -277,20 +290,20 @@ CI runs `npm ci`, `npm test`, and `npm run build` on every push (`.github/workfl
 | `src/lib/escrow.ts` | Legacy escrow engine retained for the `#/console` demo (`escrow.test.ts`). |
 | `src/pages/` | `Home`, `Demo`, `Flow`, `ApiDocs`, `Pay`, and the legacy console pages (`Landing`, `Creator`, `Inbox`, `Receipt`). |
 | `scripts/` | `e2e.mjs` (20 checks) and `extension-test.mjs` (10 checks). |
-| `docs/` | Product screenshots. |
+| `docs/` | Product screenshots, demo poster, and the real Fiber testnet evidence (`FIBER_TESTNET_TEST.md`, `fiber-testnet-evidence.json`). |
 | `SUBMISSION.md` | Concise project brief for the Fiber Network "Show Me the Use Case" Product Hackathon. |
 
 ## Real vs. simulated
 
 | | |
 | --- | --- |
-| **Real, working code** | Manifest V3 plugin for X and Instagram DMs (demonstrated end-to-end on the mock X DM page) · gateway API and shared gateway state machine · HTTP endpoints for inbound, pay, reply, decline, refund, Fiber webhook · `FiberRpcRail` implementation (`new_invoice`, `get_invoice`, `settle_invoice`) · 62 automated checks |
-| **Simulated and disclosed** | Hosted flow and extension demo settle charges through `MockFiberRail`; the hosted flow uses an in-browser ledger; the API uses an in-memory store · `FiberRpcRail` is not connected to a live FNN node in the hosted demo · platform adapters are tested against the mock page, not live X/Instagram DOM |
-| **No real funds** | No real funds move in the hosted demo or extension demo. |
+| **Real, working code** | Manifest V3 plugin for X and Instagram DMs (demonstrated end-to-end on the mock X DM page) · gateway API and shared gateway state machine · HTTP endpoints for inbound, pay, reply, decline, refund, Fiber webhook · `FiberRpcRail` (`new_invoice`, `get_invoice`, `settle_invoice`) **verified end-to-end on Fiber testnet** with two real FNN v0.10.1 nodes, a real `Fibt` channel and a 15 CKB payment detected by the gateway · 62 automated checks |
+| **Simulated and disclosed** | The hosted flow and extension demo settle charges through `MockFiberRail` (the static hosted site has no Fiber node attached); the hosted flow uses an in-browser ledger; the API uses an in-memory store · refunds on the real rail are still ledger-level transitions, not reverse Fiber payments · platform adapters are tested against the mock page, not live X/Instagram DOM |
+| **No real funds in the demo** | No real funds move in the hosted demo or extension demo. The Fiber testnet run used testnet `Fibt` only. |
 
 ## Roadmap
 
-- **Weeks 1–4:** connect the gateway to a live Fiber node on `Fibt` testnet, verify webhooks, settle real invoices; ship the plugin beta to the first 10–20 creators.
+- **Weeks 1–4:** harden the verified Fiber testnet rail (webhook signature verification, reverse Fiber payments for refunds, persistent store), ship the plugin beta to the first 10–20 creators.
 - **Months 2–3:** hosted gateway (creators don't run a node), creator onboarding, bond management, public promise scores, adapter maintenance.
 - **Months 4–6:** additional DM surfaces, dispute and bond marketplace, revenue sharing on settled guarantees.
 

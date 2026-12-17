@@ -38,6 +38,7 @@ export interface GatewayCharge {
   amount: number
   penalty: number
   invoiceId?: string
+  invoiceAddress?: string
   paymentUrl?: string
   createdAt: number
   paidAt?: number
@@ -152,8 +153,9 @@ export function attachInvoice(
   charge: GatewayCharge,
   invoiceId: string,
   paymentUrl: string,
+  invoiceAddress?: string,
 ): GatewayCharge {
-  return { ...charge, invoiceId, paymentUrl }
+  return { ...charge, invoiceId, paymentUrl, ...(invoiceAddress ? { invoiceAddress } : {}) }
 }
 
 export function payCharge(charge: GatewayCharge, now: number, windowHours: number): GatewayCharge {

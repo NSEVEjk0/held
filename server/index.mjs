@@ -21,9 +21,11 @@ import { FiberRpcRail, MockFiberRail } from './fiber.mjs'
 const PORT = Number(process.env.PORT ?? 8787)
 const PUBLIC_URL = process.env.HELD_PUBLIC_URL ?? 'http://localhost:5173'
 const API_KEY = process.env.HELD_API_KEY ?? 'held_demo_key'
+const SHANNONS_PER_UNIT = Number(process.env.FIBER_SHANNONS_PER_UNIT ?? 100_000_000)
 const rail = process.env.FIBER_RPC_URL
-  ? new FiberRpcRail(process.env.FIBER_RPC_URL, process.env.FIBER_CURRENCY ?? 'Fibt')
+  ? new FiberRpcRail(process.env.FIBER_RPC_URL, process.env.FIBER_CURRENCY ?? 'Fibt', SHANNONS_PER_UNIT)
   : new MockFiberRail(PUBLIC_URL)
+const isRealFiber = rail.constructor.name === 'FiberRpcRail'
 
 const creators = new Map()
 const charges = new Map()
@@ -70,6 +72,35 @@ async function body(req) {
   } catch {
     return null
   }
+}
+
+function startInvoiceWatcher() {
+  if (!isRealFiber) return
+  const interval = Number(process.env.FIBER_POLL_MS ?? 2000)
+  let busy = false
+  setInterval(async () => {
+    if (busy) return
+    busy = true
+    try {
+      for (const charge of [...charges.values()]) {
+        if (charge.status !== 'paywalled' || !charge.invoiceId) continue
+        try {
+          const invoice = await rail.getInvoice(charge.invoiceId)
+          if (invoice?.status === 'Paid') {
+            const creator = creators.get(charge.creatorId)
+            if (!creator) continue
+            const paid = payCharge(charge, Date.now(), creator.windowHours)
+            charges.set(paid.id, paid)
+            console.log(`[fiber] invoice ${charge.invoiceId} Paid -> charge ${charge.id} held`)
+          }
+        } catch (error) {
+          console.error(`[fiber] invoice poll failed for ${charge.invoiceId}: ${error instanceof Error ? error.message : error}`)
+        }
+      }
+    } finally {
+      busy = false
+    }
+  }, interval)
 }
 
 function chargeList(creatorId) {
@@ -120,6 +151,7 @@ const server = http.createServer(async (req, res) => {
         creator: creator ? { id: creator.id, name: creator.name, handle: creator.handle } : null,
         paymentUrl: charge.paymentUrl,
         invoiceId: charge.invoiceId,
+        invoiceAddress: charge.invoiceAddress ?? null,
       })
       return
     }
@@ -128,6 +160,13 @@ const server = http.createServer(async (req, res) => {
     // webhook, not a button; the mock rail needs a way to mark the invoice Paid.
     const publicPayMatch = path.match(/^\/v1\/pay\/([^/]+)\/pay$/)
     if (req.method === 'POST' && publicPayMatch) {
+      if (isRealFiber) {
+        json(res, 409, {
+          error: 'demo_checkout_disabled',
+          message: 'Real Fiber rail active: pay the Fiber invoice; settlement is detected by the gateway.',
+        })
+        return
+      }
       const charge = findCharge(publicPayMatch[1])
       if (!charge) {
         json(res, 404, { error: 'charge_not_found' })
@@ -248,6 +287,7 @@ const server = http.createServer(async (req, res) => {
           charge,
           invoice.invoiceId,
           `${PUBLIC_URL}/#/pay/${charge.id}`,
+          invoice.invoiceAddress,
         )
       }
       if (charge) charges.set(charge.id, charge)
@@ -271,6 +311,13 @@ const server = http.createServer(async (req, res) => {
       }
 
       if (req.method === 'POST' && action === 'pay') {
+        if (isRealFiber) {
+          json(res, 409, {
+            error: 'manual_pay_disabled',
+            message: 'Real Fiber rail active: settlement is detected from the Fiber node invoice status.',
+          })
+          return
+        }
         const creator = creators.get(charge.creatorId)
         if (!creator) {
           json(res, 409, { error: 'creator_missing' })
@@ -331,8 +378,10 @@ const server = http.createServer(async (req, res) => {
   }
 })
 
+startInvoiceWatcher()
+
 server.listen(PORT, () => {
   console.log(`Held API on http://localhost:${PORT}`)
-  console.log(`  rail: ${rail.constructor.name}`)
+  console.log(`  rail: ${rail.constructor.name}${isRealFiber ? ` (${process.env.FIBER_RPC_URL}, ${process.env.FIBER_CURRENCY ?? 'Fibt'}, ${SHANNONS_PER_UNIT} shannons/unit)` : ''}`)
   console.log(`  auth: Bearer ${API_KEY === 'held_demo_key' ? 'held_demo_key (demo)' : '(env)'}`)
 })
